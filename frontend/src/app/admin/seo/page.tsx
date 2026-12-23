@@ -125,6 +125,8 @@ export default function AdminSeoRankPage() {
   useEffect(() => {
     carregarAnalise();
     carregarSearchConsole(28);
+    // Carregamento inicial único ao montar a tela.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const abrirNova = () => {

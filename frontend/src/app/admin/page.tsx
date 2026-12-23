@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Botao from "../../componentes/ui/botao";
 import Campo from "../../componentes/ui/campo";
 import Modal from "../../componentes/ui/modal";
@@ -74,6 +76,7 @@ export default function Login() {
   const [carregandoRecuperacao, setCarregandoRecuperacao] = useState(false);
   const [msgRecuperacao, setMsgRecuperacao] = useState("");
   const [erroRecuperacao, setErroRecuperacao] = useState("");
+  const router = useRouter();
 
   const finalizarSessaoAutenticada = useCallback((dados: DadosLoginResposta) => {
     if (!dados.token || !dados.tokenAtualizacao) return;
@@ -83,8 +86,8 @@ export default function Login() {
     if (dados.usuario?.roleSlug) {
       localStorage.setItem("adminRoleSlug", dados.usuario.roleSlug);
     }
-    window.location.href = "/admin/dashboard";
-  }, []);
+    router.push("/admin/dashboard");
+  }, [router]);
 
   const executarLogin = useCallback(
     async (emailParaLogin: string, senhaParaLogin: string) => {
@@ -298,6 +301,8 @@ export default function Login() {
 
   const iniciarLoginSocial = (provedor: "google" | "facebook") => {
     const baseUrl = obterUrlApi();
+    // Redirecionamento para o endpoint OAuth do backend (URL absoluta potencialmente em outro domínio)
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.href = `${baseUrl}/admin/auth/${provedor}/iniciar`;
   };
 
@@ -369,7 +374,7 @@ export default function Login() {
 
     if (token) {
       if (ultimoAcessoStr && agora - Number(ultimoAcessoStr) < 5 * 60 * 1000) {
-        window.location.href = "/admin/dashboard";
+        router.push("/admin/dashboard");
       } else {
         localStorage.removeItem("token");
         localStorage.removeItem("tokenAtualizacao");
@@ -377,7 +382,7 @@ export default function Login() {
         setAviso("Sua sessão foi encerrada por inatividade (3 horas). Por favor, realize o login.");
       }
     }
-  }, [finalizarSessaoAutenticada]);
+  }, [finalizarSessaoAutenticada, router]);
 
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) {
@@ -501,12 +506,12 @@ export default function Login() {
               </button>
 
               <div className="pt-2 text-center">
-                <a
+                <Link
                   href="/"
                   className="text-xs font-semibold text-slate-500 hover:text-[#283583] dark:text-slate-400 dark:hover:text-[#88D1F5] transition-colors"
                 >
                   ← Voltar para o site da Intervia
-                </a>
+                </Link>
               </div>
             </form>
 

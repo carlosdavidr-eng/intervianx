@@ -2,13 +2,14 @@
 
 import { ButtonHTMLAttributes, forwardRef } from "react";
 
-type Variante = "primario" | "secundario" | "fantasma" | "link" | "perigo";
+type Variante = "primario" | "secundario" | "suave" | "fantasma" | "link" | "perigo";
 type Tamanho = "sm" | "md" | "lg";
 
 interface BotaoProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: Variante;
   tamanho?: Tamanho;
   carregando?: boolean;
+  icone?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -17,6 +18,8 @@ const classesVariante: Record<Variante, string> = {
     "btn-primario bg-gradient-to-r from-primary-600 via-primary-500 to-indigo-600 text-white shadow-md shadow-primary-500/25 hover:shadow-glow-primary hover:brightness-110 border border-primary-400/30",
   secundario:
     "btn-secundario bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/90 hover:border-slate-300 dark:bg-white/[0.05] dark:hover:bg-white/[0.1] dark:text-white dark:border-white/15 dark:hover:border-white/30 backdrop-blur-md shadow-sm",
+  suave:
+    "bg-primary-50/70 hover:bg-primary-100 text-primary-700 border border-primary-200/70 dark:bg-primary-500/10 dark:hover:bg-primary-500/20 dark:text-primary-200 dark:border-primary-500/25",
   fantasma:
     "btn-fantasma text-slate-700 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/[0.07]",
   link: "btn-link text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hover:underline px-0 py-0 h-auto bg-transparent",
@@ -36,6 +39,7 @@ const Botao = forwardRef<HTMLButtonElement, BotaoProps>(
       variante = "primario",
       tamanho = "md",
       carregando = false,
+      icone,
       children,
       className = "",
       disabled,
@@ -80,6 +84,7 @@ const Botao = forwardRef<HTMLButtonElement, BotaoProps>(
             />
           </svg>
         )}
+        {!carregando && icone}
         {children}
       </button>
     );

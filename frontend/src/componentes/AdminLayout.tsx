@@ -27,6 +27,8 @@ import {
 
 interface AdminLayoutProps {
   children: React.ReactNode;
+  titulo?: string;
+  subtitulo?: string;
 }
 
 interface MenuItem {
@@ -184,7 +186,7 @@ function renderMenuIcon(tipo: string, className = "w-4 h-4") {
 const TEMPO_LIMITE_INATIVIDADE_MS = 3 * 60 * 60 * 1000; // 3 horas (10.800.000 ms)
 const TEMPO_AVISO_INATIVIDADE_MS = TEMPO_LIMITE_INATIVIDADE_MS - 60 * 1000; // Aviso 1 minuto antes (2h59m)
 
-export default function AdminLayout({ children }: AdminLayoutProps) {
+export default function AdminLayout({ children, titulo, subtitulo }: AdminLayoutProps) {
   const [autenticado, setAutenticado] = useState(false);
   const [encerrandoSessao, setEncerrandoSessao] = useState(false);
   const [menuMobileAberto, setMenuMobileAberto] = useState(false);
@@ -737,7 +739,21 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         {/* ÁREA DE CONTEÚDO PRINCIPAL (COM PADDING DINÂMICO & SPATIAL OBSIDIAN GLASS) */}
         {/* ========================================================================= */}
         <main className="flex-1 min-w-0 w-full p-3 sm:p-5 lg:p-6 overflow-y-auto overflow-x-hidden">
-          <div className="admin-crud-canvas max-w-[1440px] w-full min-w-0 mx-auto animate-fade-in">{children}</div>
+          <div className="admin-crud-canvas max-w-[1440px] w-full min-w-0 mx-auto animate-fade-in">
+            {(titulo || subtitulo) && (
+              <header className="mb-5 space-y-1">
+                {titulo && (
+                  <h1 className="admin-h1 text-xl font-heading font-bold tracking-tight text-[#283583] dark:text-white">
+                    {titulo}
+                  </h1>
+                )}
+                {subtitulo && (
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{subtitulo}</p>
+                )}
+              </header>
+            )}
+            {children}
+          </div>
         </main>
       </div>
 

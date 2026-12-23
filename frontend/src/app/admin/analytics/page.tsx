@@ -435,8 +435,8 @@ export default function GoogleAnalyticsAdminPage() {
     if (res.sucesso && res.dados) {
       setDiagnostico(res.dados);
       const resumo = res.dados.resumoIntegracao || (res.dados as any).integracao || {};
-      setFormAccountId(resumo.accountId || resumo.contaId || "343754491");
-      setFormPropertyId(resumo.propertyId || resumo.propriedadeId || "475891835");
+      setFormAccountId(resumo.accountId || "343754491");
+      setFormPropertyId(resumo.propertyId || "475891835");
       setFormMeasurementId(resumo.measurementId || "");
     }
     setAtualizando(false);

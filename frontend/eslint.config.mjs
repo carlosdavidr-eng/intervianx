@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
     rules: {
       "@next/next/no-img-element": "off",
       "react/no-unescaped-entities": "off",
-      // Regras experimentais do React 19 Compiler (projeto em React 18.3)
+      // Regras experimentais do React 19 Compiler (projeto em React 19)
       "react-hooks/set-state-in-effect": "off",
       "react-hooks/purity": "off",
       "react-hooks/preserve-manual-memoization": "off",

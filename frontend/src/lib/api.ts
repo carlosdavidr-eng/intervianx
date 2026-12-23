@@ -80,12 +80,15 @@ export const URL_API = obterUrlApi();
 interface RespostaErro {
   sucesso: false;
   erro?: { codigo?: string; mensagem?: string; detalhes?: { campo: string; mensagem: string }[] };
+  mensagem?: string;
+  dados?: undefined;
 }
 
 interface RespostaSucesso<T> {
   sucesso: true;
   dados: T;
   mensagem?: string;
+  erro?: undefined;
 }
 
 export type RespostaApi<T> = RespostaSucesso<T> | RespostaErro;

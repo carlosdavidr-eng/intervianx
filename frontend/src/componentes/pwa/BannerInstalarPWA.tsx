@@ -16,6 +16,24 @@ export default function BannerInstalarPWA() {
   const [abaNavegador, setAbaNavegador] = useState<"samsung" | "chrome" | "ios">("samsung");
   const [jaInstalado, setJaInstalado] = useState(false);
 
+  const dispararInstalacao = useCallback(async () => {
+    if (eventoInstalacao) {
+      try {
+        await eventoInstalacao.prompt();
+        const escolha = await eventoInstalacao.userChoice;
+        if (escolha.outcome === "accepted") {
+          setVisivel(false);
+          setGuiaAberto(false);
+          return;
+        }
+      } catch (err) {
+        console.warn("[PWA] Prompt nativo falhou, abrindo guia:", err);
+      }
+    }
+    // Se o evento nativo não estiver pronto (Samsung Internet ou Chrome antes da heurística), abre o guia passo a passo
+    setGuiaAberto(true);
+  }, [eventoInstalacao]);
+
   useEffect(() => {
     if (typeof window === "undefined" || pathname?.startsWith("/admin")) return;
 
@@ -90,25 +108,7 @@ export default function BannerInstalarPWA() {
       window.removeEventListener("abrir_instalador_pwa", abrirViaMenu);
       if (timer) clearTimeout(timer);
     };
-  }, [eventoInstalacao]);
-
-  const dispararInstalacao = useCallback(async () => {
-    if (eventoInstalacao) {
-      try {
-        await eventoInstalacao.prompt();
-        const escolha = await eventoInstalacao.userChoice;
-        if (escolha.outcome === "accepted") {
-          setVisivel(false);
-          setGuiaAberto(false);
-          return;
-        }
-      } catch (err) {
-        console.warn("[PWA] Prompt nativo falhou, abrindo guia:", err);
-      }
-    }
-    // Se o evento nativo não estiver pronto (Samsung Internet ou Chrome antes da heurística), abre o guia passo a passo
-    setGuiaAberto(true);
-  }, [eventoInstalacao]);
+  }, [eventoInstalacao, dispararInstalacao, pathname]);
 
   const dispensar = () => {
     setVisivel(false);

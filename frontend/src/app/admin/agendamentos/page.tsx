@@ -311,7 +311,7 @@ export default function AdminAgendamentosGoogleStylePage() {
     } finally {
       setCarregando(false);
     }
-  }, [dataFoco, filtroStatus, busca, novoServicoId]);
+  }, [dataFoco, filtroStatus, busca]);
 
   useEffect(() => {
     carregarTudo();

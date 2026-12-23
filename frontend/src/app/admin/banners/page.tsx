@@ -95,13 +95,13 @@ export default function AdminBannersPage() {
     return localStorage.getItem("token") || localStorage.getItem("admin_token") || "";
   }
 
-  function obterHeadersJson(): HeadersInit {
+  const obterHeadersJson = useCallback((): HeadersInit => {
     const token = obterToken();
     return {
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     };
-  }
+  }, []);
 
   const mostrarFeedback = useCallback((tipo: "sucesso" | "erro", texto: string) => {
     setFeedback({ tipo, texto });
@@ -135,7 +135,7 @@ export default function AdminBannersPage() {
     } finally {
       setCarregando(false);
     }
-  }, []);
+  }, [obterHeadersJson]);
 
   useEffect(() => {
     carregarDados();
