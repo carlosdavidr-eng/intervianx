@@ -23,7 +23,7 @@
     "format": "prettier --write \"src/**/*.ts\""
   },
   "dependencies": {
-    "@google-analytics/data": "^7.4.0",
+    "@google-analytics/data": "^7.4.1",
     "@prisma/client": "^5.22.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/busboy": "^1.5.5",
