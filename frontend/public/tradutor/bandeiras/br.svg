@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 504" width="24" height="17" class="bandeira-svg">
+  <rect width="720" height="504" fill="#009c3b" rx="28"/>
+  <polygon points="360,56 664,252 360,448 56,252" fill="#ffdf00"/>
+  <circle cx="360" cy="252" r="126" fill="#002776"/>
+  <path d="M 234,252 A 126,126 0 0,0 486,252 A 136,136 0 0,1 234,252" fill="#ffffff"/>
+  <circle cx="360" cy="285" r="5" fill="#ffffff"/>
+  <circle cx="330" cy="275" r="4" fill="#ffffff"/>
+  <circle cx="385" cy="295" r="4" fill="#ffffff"/>
+  <circle cx="310" cy="300" r="3.5" fill="#ffffff"/>
+  <circle cx="410" cy="275" r="4" fill="#ffffff"/>
+  <circle cx="345" cy="320" r="3.5" fill="#ffffff"/>
+  <circle cx="375" cy="330" r="3.5" fill="#ffffff"/>
+</svg>

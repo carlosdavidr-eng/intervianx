@@ -1,0 +1,53 @@
+{
+  "name": "intervia-frontend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "node server.js",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "@tinymce/tinymce-react": "^6.3.1",
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "autoprefixer": "^10.7.1",
+    "next": "16.5.2",
+    "postcss": "^8.5.34",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^3.11.3",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^3.4.19",
+    "tinymce": "^8.11.1",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.2"
+  },
+  "browserslist": [
+    "Chrome >= 111",
+    "Edge >= 111",
+    "Firefox >= 111",
+    "Safari >= 16.4",
+    "iOS >= 16.4"
+  ],
+  "overrides": {
+    "next": "16.5.2",
+    "postcss": "^8.5.34",
+    "glob": "^14.0.3",
+    "minimatch": "^11.0.8",
+    "cross-spawn": "^7.1.1",
+    "source-map-js": "^1.2.2",
+    "js-yaml": "^4.3.3",
+    "postcss-selector-parser": "^6.1.6",
+    "semver": "^7.8.6",
+    "tinymce": "^8.11.1",
+    "sharp": "^0.35.6",
+    "flatted": "^3.6.1"
+  }
+}

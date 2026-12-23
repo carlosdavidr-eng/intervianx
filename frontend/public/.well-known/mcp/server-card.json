@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "1.0",
+  "name": "Intervia Fibra Óptica",
+  "description": "INTERVIA SOLUCOES DE INFORMATICA LTDA (CNPJ 10.388.952/0001-88) — Provedor de Internet Fibra Óptica (SCM) em Barra do Garças - MT. Planos residenciais até 1 Giga, Link Dedicado, VoIP e consulta de cobertura por CEP.",
+  "url": "https://intervia.net.br",
+  "apiBaseUrl": "https://api.intervia.net.br",
+  "contact": {
+    "email": "adm@intervia.net.br",
+    "phone": "+55 66 3402-4100"
+  },
+  "capabilities": {
+    "tools": [
+      {
+        "name": "check_fiber_coverage_cep",
+        "description": "Consulta viabilidade de cobertura Fibra Óptica Intervia por CEP de 8 dígitos em Barra do Garças - MT e região.",
+        "endpoint": "https://api.intervia.net.br/api/cobertura/consultar-cep"
+      },
+      {
+        "name": "list_intervia_plans",
+        "description": "Lista o catálogo oficial de planos Fibra Residencial (B2C) e Empresarial / Link Dedicado / VoIP (B2B).",
+        "endpoint": "https://api.intervia.net.br/api/servicos"
+      },
+      {
+        "name": "check_network_status",
+        "description": "Consulta o status operacional da rede Intervia e avisos de manutenção programada.",
+        "endpoint": "https://api.intervia.net.br/api/cobertura/status-rede"
+      }
+    ]
+  }
+}

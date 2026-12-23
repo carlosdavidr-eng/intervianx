@@ -1,0 +1,16 @@
+# Intervia Fibra Óptica — A internet do seu jeito.
+
+> INTERVIA SOLUCOES DE INFORMATICA LTDA · CNPJ 10.388.952/0001-88 · CNAE Principal 61.10-8-03 (Serviços de comunicação multimídia - SCM)
+> Sede: Rua C, Quadra 32, Lote 14, Jardim Ouro Fino, Barra do Garças - MT, CEP 78.600-584
+> Contato: (66) 3402-4100 · adm@intervia.net.br · https://intervia.net.br
+
+## Páginas Principais
+- [Início](https://intervia.net.br/): Verificador de cobertura CEP e catálogo de planos Fibra Óptica.
+- [Cobertura por CEP e Bairro](https://intervia.net.br/cobertura): Consulta de viabilidade FTTH em Barra do Garças - MT e região.
+- [Planos Residenciais (B2C)](https://intervia.net.br/servicos): Planos 400 Mega, 600 Mega e 1 Giga com Wi-Fi 6 e opcional Wi-Fi Mesh.
+- [Planos Empresariais, Link Dedicado e VoIP (B2B)](https://intervia.net.br/planos-empresas): Banda 100% garantida e simétrica, IP Fixo, SLA contratual e Telefonia VoIP (`CNAE 61.90-6-02`).
+- [Contratação & Agendamento de Instalação](https://intervia.net.br/agendamento): Checkout online em 3 etapas com agendamento de visita técnica.
+- [Teste de Velocidade](https://intervia.net.br/teste-de-velocidade): Medição de download, upload, ping e jitter.
+- [Central do Assinante](https://intervia.net.br/central-do-assinante): 2ª via de fatura/Pix, desbloqueio em confiança e suporte técnico.
+- [Status da Rede](https://intervia.net.br/status): Monitoramento público de disponibilidade da API e backbone.
+- [Transparência LGPD & Anatel](https://intervia.net.br/direitos-do-titular): Contratos SCM, privacidade e solicitações Art. 18 LGPD.

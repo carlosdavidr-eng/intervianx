@@ -1,0 +1,71 @@
+name: Security & Dependency Gate (Frontend + Backend)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Varredura diária automática às 06:00 (Horário de Brasília / 09:00 UTC)
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit-backend:
+    name: Backend Audit & Typecheck (api.intervia.net.br)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies (lockfile strict)
+        run: npm ci
+
+      - name: Audit npm dependencies (moderate+)
+        run: npm audit --audit-level=moderate
+
+      - name: Prisma Generate & TypeScript Check
+        run: npx prisma generate && npm run lint
+
+  audit-frontend:
+    name: Frontend Audit & ESLint (intervia.net.br)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies (lockfile strict)
+        run: npm ci
+
+      - name: Audit npm dependencies (moderate+)
+        run: npm audit --audit-level=moderate
+
+      - name: Run ESLint (Next.js 16 Flat Config)
+        run: npm run lint

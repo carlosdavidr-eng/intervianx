@@ -1,0 +1,1748 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schemas
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id              Int       @id @default(autoincrement())
+  nome            String    @db.VarChar(100)
+  email           String    @unique @db.VarChar(255)
+  senha           String?   @db.VarChar(255)
+  avatar          String?   @db.VarChar(255) @map("avatar")
+  cargo           String?   @db.VarChar(100)
+  bio             String?   @db.Text
+  perfil          String    @default("usuario") @db.VarChar(50)
+  roleId          Int?      @map("role_id")
+  ativo           Boolean   @default(true)
+  tentativasLogin Int       @default(0) @map("tentativas_login")
+  bloqueadoAte    DateTime? @map("bloqueado_ate")
+  ultimoLogin     DateTime? @map("ultimo_login")
+  ultimoIp        String?   @map("ultimo_ip") @db.VarChar(45)
+  dataCriacao     DateTime  @default(now()) @map("data_criacao")
+  dataAtualizacao DateTime  @updatedAt @map("data_atualizacao")
+
+  role                  AdminRole?              @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  politicasAtualizadas  PoliticaInstitucional[]
+  historicoPoliticas    HistoricoPolitica[]
+  solicitacoesAtendidas SolicitacaoTitularLGPD[]
+  sessoes               UsuarioSessao[]
+  logsAuditoria         LogAuditoriaAdmin[]
+  tokensRecuperacao     TokenRecuperacaoSenha[]
+  mfa                   AdminUserMfa?
+  mfaBackupCodes        AdminMfaBackupCode[]
+  dispositivosConfiaveis AdminTrustedDevice[]
+  identidadesOAuth      AdminOAuthIdentity[]
+  excecoesPermissao     AdminUserPermission[]
+
+  @@index([roleId])
+  @@map("usuarios")
+}
+
+model Pagina {
+  id              Int       @id @default(autoincrement())
+  titulo          String    @db.VarChar(200)
+  slug            String    @unique @db.VarChar(100)
+  descricao       String?   @db.Text
+  conteudo        String    @db.Text
+  imagemPrincipal String?   @db.VarChar(255) @map("imagem_principal")
+  seoTitulo       String?   @db.VarChar(200) @map("seo_titulo")
+  seoDescricao    String?   @db.VarChar(300) @map("seo_descricao")
+  seoCanonical    String?   @db.VarChar(255) @map("seo_canonical")
+  ativo           Boolean   @default(true)
+  ordem           Int       @default(0)
+  dataCriacao     DateTime  @default(now()) @map("data_criacao")
+  dataAtualizacao DateTime  @updatedAt @map("data_atualizacao")
+
+  @@map("paginas")
+}
+
+model Servico {
+  id                 Int           @id @default(autoincrement())
+  nome               String        @db.VarChar(100)
+  slug               String        @unique @db.VarChar(100)
+  titulo             String        @db.VarChar(200)
+  descricaoCurta     String?       @db.VarChar(500) @map("descricao_curta")
+  descricao          String        @db.Text
+  icone              String?       @db.VarChar(100)
+  imagem             String?       @db.VarChar(255)
+  duracaoMinutos         Int           @default(30) @map("duracao_minutos")
+  precoReferencia        Decimal?      @map("preco_referencia") @db.Decimal(10, 2)
+  permiteAgendamento     Boolean       @default(true) @map("permite_agendamento")
+  tipoReuniao            String?       @map("tipo_reuniao") @db.VarChar(120)
+  faixaInvestimentoTexto String?       @map("faixa_investimento_texto") @db.VarChar(120)
+  categoriaBadge         String?       @map("categoria_badge") @db.VarChar(80)
+  destaqueConversao      String?       @map("destaque_conversao") @db.VarChar(60)
+  entregaveisReuniaoJson String?       @map("entregaveis_reuniao_json") @db.Text
+  perguntasBriefingJson  String?       @map("perguntas_briefing_json") @db.Text
+  ativo                  Boolean       @default(true)
+  ordem              Int           @default(0)
+  dataCriacao        DateTime      @default(now()) @map("data_criacao")
+  dataAtualizacao    DateTime      @updatedAt @map("data_atualizacao")
+  agendamentos        Agendamento[]
+  bannersPromocionais BannerPromocional[]
+
+  @@map("servicos")
+}
+
+model BannerPromocional {
+  id            Int       @id @default(autoincrement())
+  titulo        String    @db.VarChar(180)
+  subtitulo     String?   @db.VarChar(300)
+  servicoId     Int?      @map("servico_id")
+  urlDestino    String    @map("url_destino") @db.VarChar(500)
+  textoBotao    String    @default("Assine já") @map("texto_botao") @db.VarChar(60)
+  imagemDesktop String    @map("imagem_desktop") @db.VarChar(500)
+  imagemTablet  String    @map("imagem_tablet") @db.VarChar(500)
+  imagemMobile  String    @map("imagem_mobile") @db.VarChar(500)
+  altText       String    @map("alt_text") @db.VarChar(255)
+  ordem         Int       @default(0)
+  ativo         Boolean   @default(true)
+  dataInicio    DateTime? @map("data_inicio")
+  dataFim       DateTime? @map("data_fim")
+  visualizacoes Int       @default(0)
+  cliques       Int       @default(0)
+  criadoEm      DateTime  @default(now()) @map("criado_em")
+  atualizadoEm  DateTime  @updatedAt @map("atualizado_em")
+
+  servico Servico? @relation(fields: [servicoId], references: [id], onDelete: SetNull)
+
+  @@index([ativo, ordem], map: "idx_banners_ativo_ordem")
+  @@index([dataInicio, dataFim], map: "idx_banners_vigencia")
+  @@map("banners_promocionais")
+}
+
+model AreaCobertura {
+  id                   Int      @id @default(autoincrement())
+  cidade               String   @default("Barra do Garças") @db.VarChar(120)
+  uf                   String   @default("MT") @db.VarChar(2)
+  bairro               String   @db.VarChar(150)
+  cepInicio            String   @map("cep_inicio") @db.VarChar(8)
+  cepFim               String   @map("cep_fim") @db.VarChar(8)
+  statusViabilidade    String   @default("disponivel") @map("status_viabilidade") @db.VarChar(40)
+  velocidadeMaximaMbps Int      @default(1000) @map("velocidade_maxima_mbps")
+  tecnologia           String   @default("FTTH") @db.VarChar(40)
+  observacoes          String?  @db.Text
+  ativo                Boolean  @default(true)
+  dataCriacao          DateTime @default(now()) @map("data_criacao")
+  dataAtualizacao      DateTime @updatedAt @map("data_atualizacao")
+
+  @@unique([cidade, uf, bairro, cepInicio, cepFim], map: "uk_cobertura_cep_bairro")
+  @@index([cepInicio, cepFim], map: "idx_cobertura_faixa_cep")
+  @@index([cidade, uf, statusViabilidade], map: "idx_cobertura_cidade_status")
+  @@map("areas_cobertura")
+}
+
+model Depoimento {
+  id              Int       @id @default(autoincrement())
+  nome            String    @db.VarChar(100)
+  cargo           String?   @db.VarChar(100)
+  empresa         String?   @db.VarChar(100)
+  foto            String?   @db.VarChar(255)
+  texto           String    @db.Text
+  avaliacao       Int       @default(5)
+  destaque        Boolean   @default(false)
+  ativo           Boolean   @default(true)
+  dataCriacao     DateTime  @default(now()) @map("data_criacao")
+  dataAtualizacao DateTime  @updatedAt @map("data_atualizacao")
+
+  @@map("depoimentos")
+}
+
+model FormularioContato {
+  id          Int       @id @default(autoincrement())
+  nome        String    @db.VarChar(100)
+  email       String    @db.VarChar(255)
+  telefone    String?   @db.VarChar(20)
+  empresa     String?   @db.VarChar(100)
+  assunto     String?   @db.VarChar(200)
+  mensagem    String    @db.Text
+  origem      String    @default("site") @db.VarChar(50)
+  status      String    @default("novo") @db.VarChar(50)
+  dataCriacao DateTime  @default(now()) @map("data_criacao")
+
+  @@map("formulario_contato")
+}
+
+model AnalyticsEvento {
+  id          Int       @id @default(autoincrement())
+  tipo        String    @db.VarChar(20)
+  caminho     String?   @db.VarChar(500)
+  titulo      String?   @db.VarChar(255)
+  slug        String?   @db.VarChar(255)
+  origem      String?   @db.VarChar(255)
+  agente      String?   @db.VarChar(255)
+  sessao      String?   @db.VarChar(64)
+  dataCriacao DateTime  @default(now()) @map("data_criacao")
+
+  @@index([tipo, dataCriacao])
+  @@index([dataCriacao])
+  @@map("analytics_eventos")
+}
+
+model ConfiguracaoSite {
+  id              Int       @id @default(autoincrement())
+  chave           String    @unique @db.VarChar(100)
+  valor           String    @db.Text
+  descricao       String?   @db.VarChar(255)
+  dataAtualizacao DateTime  @updatedAt @map("data_atualizacao")
+
+  @@map("configuracoes_site")
+}
+
+model CanalAtendimento {
+  id                 Int       @id @default(autoincrement())
+  nome               String    @db.VarChar(100)
+  tipo               String    @db.VarChar(50)
+  linkOuNumero       String    @db.VarChar(255) @map("link_ou_numero")
+  mensagemBoasVindas String?   @db.Text @map("mensagem_boas_vindas")
+  icone              String?   @db.VarChar(100)
+  ativo              Boolean   @default(true)
+  ordem              Int       @default(0)
+  dataCriacao        DateTime  @default(now()) @map("data_criacao")
+  dataAtualizacao    DateTime  @updatedAt @map("data_atualizacao")
+
+  @@map("canais_atendimento")
+}
+
+model PoliticaInstitucional {
+  id              Int       @id @default(autoincrement())
+  slug            String    @unique @db.VarChar(100)
+  titulo          String    @db.VarChar(200)
+  categoria       String    @db.VarChar(50)
+  conteudoHtml    String    @db.LongText @map("conteudo_html")
+  resumo          String?   @db.Text
+  versao          String    @default("1.0") @db.VarChar(20)
+  obrigatoria     Boolean   @default(true)
+  ativo           Boolean   @default(true)
+  dataVigencia    DateTime  @default(now()) @map("data_vigencia")
+  atualizadoPorId Int?      @map("atualizado_por_id")
+  atualizadoPor   Usuario?  @relation(fields: [atualizadoPorId], references: [id])
+  criadoEm        DateTime  @default(now()) @map("criado_em")
+  atualizadoEm    DateTime  @updatedAt @map("atualizado_em")
+
+  historico HistoricoPolitica[]
+
+  @@map("politicas_institucionais")
+}
+
+model HistoricoPolitica {
+  id            Int                   @id @default(autoincrement())
+  politicaId    Int                   @map("politica_id")
+  politica      PoliticaInstitucional @relation(fields: [politicaId], references: [id], onDelete: Cascade)
+  versao        String                @db.VarChar(20)
+  conteudoHtml  String                @db.LongText @map("conteudo_html")
+  notasRevisao  String?               @db.Text @map("notas_revisao")
+  alteradoPorId Int?                  @map("alterado_por_id")
+  alteradoPor   Usuario?              @relation(fields: [alteradoPorId], references: [id])
+  criadoEm      DateTime              @default(now()) @map("criado_em")
+
+  @@index([politicaId, versao])
+  @@map("historico_politicas")
+}
+
+model LogConsentimento {
+  id                   Int      @id @default(autoincrement())
+  identificadorTitular String   @db.VarChar(255) @map("identificador_titular")
+  tipoConsentimento    String   @db.VarChar(50)  @map("tipo_consentimento")
+  versaoPolitica       String   @db.VarChar(20)  @map("versao_politica")
+  hashTermoAceito      String   @db.VarChar(64)  @map("hash_termo_aceito")
+  preferenciasCookies  String?  @db.Text         @map("preferencias_cookies")
+  ipAnonimizado        String   @db.VarChar(45)  @map("ip_anonimizado")
+  userAgent            String?  @db.VarChar(255) @map("user_agent")
+  canal                String   @default("PORTAL_WEB") @db.VarChar(50)
+  dataHoraBrasil       DateTime @default(now()) @map("data_hora_brasil")
+
+  @@index([identificadorTitular])
+  @@index([dataHoraBrasil])
+  @@map("logs_consentimento")
+}
+
+model SolicitacaoTitularLGPD {
+  id            Int       @id @default(autoincrement())
+  protocolo     String    @unique @db.VarChar(32)
+  nome          String    @db.VarChar(150)
+  email         String    @db.VarChar(255)
+  telefone      String?   @db.VarChar(30)
+  tipoDireito   String    @db.VarChar(50) @map("tipo_direito")
+  detalhes      String    @db.Text
+  status        String    @default("RECEBIDO") @db.VarChar(30)
+  prazoLimite   DateTime  @map("prazo_limite")
+  resposta      String?   @db.Text
+  atendidoPorId Int?      @map("atendido_por_id")
+  atendidoPor   Usuario?  @relation(fields: [atendidoPorId], references: [id])
+  dataConclusao DateTime? @map("data_conclusao")
+  criadoEm      DateTime  @default(now()) @map("criado_em")
+  atualizadoEm  DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([status])
+  @@index([protocolo])
+  @@map("solicitacoes_titular_lgpd")
+}
+
+model ServicoPrestado {
+  id                Int                    @id @default(autoincrement())
+  slug              String                 @unique @db.VarChar(191)
+  titulo            String                 @db.VarChar(255)
+  subtitulo         String                 @db.Text
+  descricaoRicaHtml String                 @db.LongText @map("descricao_rica_html")
+  resumoComercial   String?                @db.Text @map("resumo_comercial")
+  categoria         String                 @default("DESENVOLVIMENTO") @db.VarChar(100)
+  iconeBadge        String                 @default("Globe") @map("icone_badge") @db.VarChar(100)
+  stackTagsJson     String                 @default("[]") @map("stack_tags_json") @db.Text
+  ordemExibicao     Int                    @default(0) @map("ordem_exibicao")
+  destaque          Boolean                @default(false)
+  ativo             Boolean                @default(true)
+  metaTitulo        String?                @map("meta_titulo") @db.VarChar(255)
+  metaDescricao     String?                @map("meta_descricao") @db.Text
+  criadoEm          DateTime               @default(now()) @map("criado_em")
+  atualizadoEm      DateTime               @updatedAt @map("atualizado_em")
+
+  telemetriaLogs    ServicoTelemetriaLog[]
+
+  @@index([ativo, ordemExibicao])
+  @@index([categoria])
+  @@map("servicos_prestados")
+}
+
+model ServicoTelemetriaLog {
+  id            Int             @id @default(autoincrement())
+  servicoId     Int             @map("servico_id")
+  tipoEvento    String          @map("tipo_evento") @db.VarChar(50) // VISUALIZACAO | CLIQUE_CTA | PROPOSTA_ABERTA
+  ipAnonimizado String?         @map("ip_anonimizado") @db.VarChar(45)
+  userAgent     String?         @map("user_agent") @db.VarChar(255)
+  origemCta     String?         @map("origem_cta") @db.VarChar(100)
+  criadoEm      DateTime        @default(now()) @map("criado_em")
+
+  servico       ServicoPrestado @relation(fields: [servicoId], references: [id], onDelete: Cascade)
+
+  @@index([servicoId, tipoEvento, criadoEm])
+  @@index([tipoEvento, criadoEm])
+  @@index([criadoEm])
+  @@map("servicos_telemetria_log")
+}
+
+model LeadChat {
+  id                     Int       @id @default(autoincrement())
+  protocolo              String    @unique @db.VarChar(50)
+  nome                   String    @db.VarChar(150)
+  whatsapp               String    @db.VarChar(30)
+  empresa                String?   @db.VarChar(150)
+  statusKanban           String    @default("INICIO_FUNIL") @map("status_kanban") @db.VarChar(30)
+  // Status: INICIO_FUNIL | LEAD_QUENTE | LEAD_FRIO | REUNIAO_MARCADA | NEGOCIO_FECHADO | INATIVO
+  
+  resumoInteresse        String?   @db.Text @map("resumo_interesse")
+  historicoMensagensJson String    @db.LongText @map("historico_mensagens_json")
+  duracaoSegundos        Int       @default(0) @map("duracao_segundos")
+  motivoFinalizacao      String    @default("TIMEOUT_5MIN") @map("motivo_finalizacao") @db.VarChar(50)
+  origem                 String    @default("CHAT_IA_SITE") @db.VarChar(50)
+  ipAnonimizado          String?   @map("ip_anonimizado") @db.VarChar(45)
+  userAgent              String?   @map("user_agent") @db.VarChar(255)
+  
+  // Gestão Comercial no Admin
+  observacoesAdmin       String?   @db.Text @map("observacoes_admin")
+  valorEstimado          Decimal?  @map("valor_estimado") @db.Decimal(10, 2)
+  convertidoEmCliente    Boolean   @default(false) @map("convertido_em_cliente")
+  dataReuniao            DateTime? @map("data_reuniao")
+  
+  criadoEm               DateTime  @default(now()) @map("criado_em")
+  atualizadoEm           DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([statusKanban, criadoEm])
+  @@index([whatsapp])
+  @@index([criadoEm])
+  @@map("leads_chat")
+}
+
+model UsuarioSessao {
+  id                 String   @id @default(uuid()) @db.VarChar(64)
+  usuarioId          Int      @map("usuario_id")
+  ip                 String?  @db.VarChar(45)
+  userAgent          String?  @map("user_agent") @db.VarChar(255)
+  dispositivo        String?  @db.VarChar(50)
+  navegador          String?  @db.VarChar(50)
+  sistemaOperacional String?  @map("sistema_operacional") @db.VarChar(50)
+  expiraEm           DateTime @map("expira_em")
+  ultimoAcesso       DateTime @default(now()) @map("ultimo_acesso")
+  revogado           Boolean  @default(false)
+  motivoRevogacao    String?  @map("motivo_revogacao") @db.VarChar(100)
+  criadoEm           DateTime @default(now()) @map("criado_em")
+
+  usuario            Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, revogado, expiraEm])
+  @@index([usuarioId, ultimoAcesso])
+  @@map("usuarios_sessoes")
+}
+
+model LogAuditoriaAdmin {
+  id                 Int       @id @default(autoincrement())
+  usuarioId          Int?      @map("usuario_id")
+  usuarioNome        String?   @map("usuario_nome") @db.VarChar(100)
+  usuarioEmail       String?   @map("usuario_email") @db.VarChar(255)
+  roleSlug           String?   @map("role_slug") @db.VarChar(60)
+  acao               String    @db.VarChar(100)
+  metodoAuth         String?   @map("metodo_auth") @db.VarChar(40)
+  metodoHttp         String?   @map("metodo_http") @db.VarChar(10)
+  rotaApi            String?   @map("rota_api") @db.VarChar(200)
+  statusHttp         Int?      @map("status_http")
+  duracaoMs          Int?      @map("duracao_ms")
+  modulo             String    @db.VarChar(50)
+  telaSlug           String?   @map("tela_slug") @db.VarChar(80)
+  recursoId          String?   @map("recurso_id") @db.VarChar(80)
+  descricao          String    @db.Text
+  detalhesJson       String?   @map("detalhes_json") @db.LongText
+  antesJson          String?   @map("antes_json") @db.LongText
+  depoisJson         String?   @map("depois_json") @db.LongText
+  ip                 String?   @db.VarChar(45)
+  userAgent          String?   @map("user_agent") @db.VarChar(255)
+  criadoEm           DateTime  @default(now()) @map("criado_em")
+  expiraEm           DateTime? @map("expira_em")
+
+  usuario            Usuario?  @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+
+  @@index([usuarioId, criadoEm])
+  @@index([modulo, criadoEm])
+  @@index([acao, criadoEm])
+  @@index([telaSlug, criadoEm])
+  @@index([criadoEm])
+  @@index([expiraEm])
+  @@map("logs_auditoria_admin")
+}
+
+model TokenRecuperacaoSenha {
+  id           Int      @id @default(autoincrement())
+  usuarioId    Int      @map("usuario_id")
+  tokenHash    String   @unique @map("token_hash") @db.VarChar(128)
+  expiraEm     DateTime @map("expira_em")
+  usado        Boolean  @default(false)
+  ipSolicitacao String? @map("ip_solicitacao") @db.VarChar(45)
+  criadoEm     DateTime @default(now()) @map("criado_em")
+
+  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, usado, expiraEm])
+  @@map("tokens_recuperacao_senha")
+}
+
+model LandingPage {
+  id                     Int       @id @default(autoincrement())
+  slug                   String    @unique @db.VarChar(120)
+  titulo                 String    @db.VarChar(255)
+  subtitulo              String?   @db.Text
+  badgeTopo              String?   @default("Intervia Fibra Óptica • Alta Performance") @map("badge_topo") @db.VarChar(100)
+  corSelo                String?   @default("#E40521") @map("cor_selo") @db.VarChar(24)
+  midiaTipo              String    @default("banner") @map("midia_tipo") @db.VarChar(30) // banner | youtube | instagram_reels | x | nenhuma
+  midiaUrl               String?   @map("midia_url") @db.VarChar(500)
+  bannerPath             String?   @map("banner_path") @db.VarChar(500)
+  bannerLink             String?   @map("banner_link") @db.VarChar(500)
+  bannerAlt              String?   @map("banner_alt") @db.VarChar(255)
+  categoriaPlanosId      Int?      @map("categoria_planos_id")
+  conteudoRicoHtml       String    @db.LongText @map("conteudo_rico_html")
+  imagemDestaque         String?   @map("imagem_destaque") @db.VarChar(255)
+  videoUrl               String?   @map("video_url") @db.VarChar(255)
+  textoCta               String    @default("Contratar pelo WhatsApp") @map("texto_cta") @db.VarChar(100)
+  linkCta                String?   @map("link_cta") @db.VarChar(255)
+  whatsappMensagem       String?   @default("Olá! Vi a oferta oficial da Intervia Fibra Óptica e gostaria de verificar disponibilidade para meu endereço.") @map("whatsapp_mensagem") @db.VarChar(300)
+  textoUrgencia          String?   @map("texto_urgencia") @db.VarChar(255)
+  mostrarUrgencia        Boolean   @default(false) @map("mostrar_urgencia")
+  mostrarProvaSocial     Boolean   @default(true) @map("mostrar_prova_social")
+  mostrarFaq             Boolean   @default(true) @map("mostrar_faq")
+  mostrarStickyCtaMobile Boolean   @default(true) @map("mostrar_sticky_cta_mobile")
+  faqJson                String?   @map("faq_json") @db.LongText
+  diferenciaisJson       String?   @map("diferenciais_json") @db.LongText
+  tagPixelHead           String?   @map("tag_pixel_head") @db.Text
+  utmSourcePadrao        String?   @default("google_ads") @map("utm_source_padrao") @db.VarChar(100)
+  utmCampaignPadrao      String?   @map("utm_campaign_padrao") @db.VarChar(100)
+  metaTitulo             String?   @map("meta_titulo") @db.VarChar(255)
+  metaDescricao          String?   @map("meta_descricao") @db.Text
+  totalVisitas           Int       @default(0) @map("total_visitas")
+  totalConversoes        Int       @default(0) @map("total_conversoes")
+  ativo                  Boolean   @default(true)
+  dataInicio             DateTime? @map("data_inicio")
+  dataFim                DateTime? @map("data_fim")
+  criadoEm               DateTime  @default(now()) @map("criado_em")
+  atualizadoEm           DateTime  @updatedAt @map("atualizado_em")
+
+  categoriaPlanos        PlanoCategoria? @relation(fields: [categoriaPlanosId], references: [id], onDelete: SetNull)
+
+  @@index([ativo])
+  @@index([midiaTipo])
+  @@index([categoriaPlanosId])
+  @@index([criadoEm])
+  @@map("landing_pages")
+}
+
+model NfseConfiguracaoFiscal {
+  id                        Int      @id @default(autoincrement())
+  cnpjPrestador             String   @unique @default("51727146000174") @map("cnpj_prestador") @db.VarChar(14)
+  razaoSocial               String   @default("51.727.146 JOAO RODRIGUES DA SILVA") @map("razao_social") @db.VarChar(200)
+  nomeFantasia              String?  @default("AppSoft Brazil LTDA") @map("nome_fantasia") @db.VarChar(150)
+  inscricaoMunicipal        String?  @default("ISENTO") @map("inscricao_municipal") @db.VarChar(30)
+  codigoMunicipioIbge       String   @default("5101803") @map("codigo_municipio_ibge") @db.VarChar(7)
+  nomeMunicipio             String   @default("Barra do Garças") @map("nome_municipio") @db.VarChar(120)
+  uf                        String   @default("MT") @db.VarChar(2)
+  cep                       String   @default("78606400") @db.VarChar(8)
+  logradouro                String   @default("Rua Ana Cláudia") @db.VarChar(200)
+  numero                    String   @default("2267") @db.VarChar(30)
+  complemento               String?  @default("Qd 280 Lt 23") @db.VarChar(100)
+  bairro                    String   @default("Setor Sul") @db.VarChar(100)
+  telefone                  String?  @default("66981344859") @db.VarChar(30)
+  emailFiscal               String?  @default("contato@appsoftbrazil.com.br") @map("email_fiscal") @db.VarChar(180)
+  opcaoSimplesNacional      Int      @default(3) @map("opcao_simples_nacional")
+  regimeApuracaoSn          Int      @default(1) @map("regime_apuracao_sn")
+  regimeEspecialTributacao  Int      @default(0) @map("regime_especial_tributacao")
+  aliquotaIssPadraoSn       Decimal  @default(2.00) @map("aliquota_iss_padrao_sn") @db.Decimal(5, 2)
+  aliquotaCbsTeste2026      Decimal  @default(0.90) @map("aliquota_cbs_teste_2026") @db.Decimal(5, 2)
+  aliquotaIbsTeste2026      Decimal  @default(0.10) @map("aliquota_ibs_teste_2026") @db.Decimal(5, 2)
+  destacarIbsCbs2026        Boolean  @default(true) @map("destacar_ibs_cbs_2026")
+  ambienteSefin             String   @default("homologacao_sandbox") @map("ambiente_sefin") @db.VarChar(30)
+  serieDpsPadrao            String   @default("00001") @map("serie_dps_padrao") @db.VarChar(5)
+  proximoNumeroDps          Int      @default(1) @map("proximo_numero_dps")
+  prazoMaximoCancelamentoDias Int    @default(30) @map("prazo_maximo_cancelamento_dias")
+  cnaesAutorizadosJson      String?  @map("cnaes_autorizados_json") @db.LongText
+  criadoEm                  DateTime @default(now()) @map("criado_em")
+  atualizadoEm              DateTime @updatedAt @map("atualizado_em")
+
+  @@map("nfse_configuracoes_fiscais")
+}
+
+model NfseCertificadoDigital {
+  id                  Int      @id @default(autoincrement())
+  apelido             String   @db.VarChar(120)
+  cnpjTitular         String   @map("cnpj_titular") @db.VarChar(14)
+  razaoSocialTitular  String   @map("razao_social_titular") @db.VarChar(200)
+  emissorAutoridade   String   @map("emissor_autoridade") @db.VarChar(150)
+  numeroSerieHex      String   @map("numero_serie_hex") @db.VarChar(120)
+  thumbprintSha256    String   @map("thumbprint_sha256") @db.VarChar(64)
+  pfxCifradoBase64    String   @map("pfx_cifrado_base64") @db.LongText
+  ivPfxHex            String   @map("iv_pfx_hex") @db.VarChar(64)
+  authTagPfxHex       String   @map("auth_tag_pfx_hex") @db.VarChar(64)
+  senhaCifradaBase64  String   @map("senha_cifrada_base64") @db.Text
+  ivSenhaHex          String   @map("iv_senha_hex") @db.VarChar(64)
+  authTagSenhaHex     String   @map("auth_tag_senha_hex") @db.VarChar(64)
+  validoDe            DateTime @map("valido_de")
+  validoAte           DateTime @map("valido_ate")
+  ativo               Boolean  @default(true)
+  usuarioUploadId     Int?     @map("usuario_upload_id")
+  criadoEm            DateTime @default(now()) @map("criado_em")
+  atualizadoEm        DateTime @updatedAt @map("atualizado_em")
+
+  @@index([ativo])
+  @@map("nfse_certificados_digitais")
+}
+
+model NfseCatalogoCnaeLc116Nbs {
+  id                       Int      @id @default(autoincrement())
+  codigoCnae               String   @map("codigo_cnae") @db.VarChar(10)
+  codigoCnaeFormatado      String   @map("codigo_cnae_formatado") @db.VarChar(15)
+  descricaoCnaeIbge        String   @map("descricao_cnae_ibge") @db.VarChar(300)
+  codigoTributacaoNacional String   @map("codigo_tributacao_nacional") @db.VarChar(6)
+  itemLc116                String   @map("item_lc116") @db.VarChar(10)
+  descricaoServicoLc116    String   @map("descricao_servico_lc116") @db.Text
+  codigoNbs                String   @map("codigo_nbs") @db.VarChar(9)
+  descricaoNbs             String   @map("descricao_nbs") @db.VarChar(300)
+  cstIbsCbsPadrao          String   @default("000") @map("cst_ibs_cbs_padrao") @db.VarChar(3)
+  classTribIbsCbsPadrao    String   @default("000001") @map("class_trib_ibs_cbs_padrao") @db.VarChar(6)
+  aliquotaIssReferencia    Decimal  @default(2.00) @map("aliquota_iss_referencia") @db.Decimal(5, 2)
+  permiteDeducaoMateriais  Boolean  @default(false) @map("permite_deducao_materiais")
+  habilitadoPrestador      Boolean  @default(true) @map("habilitado_prestador")
+  sincronizadoIbgeEm       DateTime @default(now()) @map("sincronizado_ibge_em")
+
+  @@unique([codigoCnae, codigoTributacaoNacional, codigoNbs], map: "uk_nfse_cnae_ctribnac_nbs")
+  @@index([habilitadoPrestador], map: "idx_nfse_catalogo_habilitado")
+  @@map("nfse_catalogo_cnae_lc116_nbs")
+}
+
+model NfseCatalogoMunicipioIbge {
+  codigoIbge    String   @id @map("codigo_ibge") @db.VarChar(7)
+  nomeMunicipio String   @map("nome_municipio") @db.VarChar(120)
+  uf            String   @db.VarChar(2)
+  nomeUf        String   @map("nome_uf") @db.VarChar(60)
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em")
+
+  @@index([uf, nomeMunicipio], map: "idx_nfse_municipio_uf")
+  @@map("nfse_catalogo_municipios_ibge")
+}
+
+model NfseTomador {
+  id                     Int      @id @default(autoincrement())
+  tipoDocumento          String   @default("CNPJ") @map("tipo_documento") @db.VarChar(10)
+  documento              String   @unique @db.VarChar(20)
+  nomeRazaoSocial        String   @map("nome_razao_social") @db.VarChar(200)
+  nomeFantasia           String?  @map("nome_fantasia") @db.VarChar(150)
+  inscricaoMunicipal     String?  @map("inscricao_municipal") @db.VarChar(30)
+  inscricaoEstadual      String?  @map("inscricao_estadual") @db.VarChar(30)
+  email                  String?  @db.VarChar(180)
+  telefone               String?  @db.VarChar(30)
+  cep                    String?  @db.VarChar(8)
+  logradouro             String?  @db.VarChar(200)
+  numero                 String?  @db.VarChar(30)
+  complemento            String?  @db.VarChar(100)
+  bairro                 String?  @db.VarChar(100)
+  codigoMunicipioIbge    String?  @map("codigo_municipio_ibge") @db.VarChar(7)
+  nomeMunicipio          String?  @map("nome_municipio") @db.VarChar(120)
+  uf                     String?  @db.VarChar(2)
+  codigoPaisBacen        String   @default("1058") @map("codigo_pais_bacen") @db.VarChar(4)
+  optanteSimplesNacional Boolean? @map("optante_simples_nacional")
+  ativo                  Boolean  @default(true)
+  criadoEm               DateTime @default(now()) @map("criado_em")
+  atualizadoEm           DateTime @updatedAt @map("atualizado_em")
+
+  @@index([nomeRazaoSocial], map: "idx_nfse_tomadores_nome")
+  @@map("nfse_tomadores")
+}
+
+model NfseEmissaoDps {
+  id                          Int       @id @default(autoincrement())
+  identificadorDps            String    @unique @map("identificador_dps") @db.VarChar(45)
+  serieDps                    String    @default("00001") @map("serie_dps") @db.VarChar(5)
+  numeroDps                   Int       @map("numero_dps")
+  ambiente                    String    @default("homologacao_sandbox") @db.VarChar(30)
+  status                      String    @default("RASCUNHO") @db.VarChar(20)
+  chaveAcessoNfse             String?   @map("chave_acesso_nfse") @db.VarChar(50)
+  numeroNfse                  String?   @map("numero_nfse") @db.VarChar(30)
+  codigoVerificacao           String?   @map("codigo_verificacao") @db.VarChar(50)
+  urlConsultaPublica          String?   @map("url_consulta_publica") @db.VarChar(500)
+  dataCompetencia             String    @map("data_competencia") @db.VarChar(10)
+  dataEmissaoDps              DateTime  @default(now()) @map("data_emissao_dps")
+  dataAutorizacaoNfse         DateTime? @map("data_autorizacao_nfse")
+  prazoLimiteCancelamento     DateTime? @map("prazo_limite_cancelamento")
+  dataCancelamento            DateTime? @map("data_cancelamento")
+  codigoMotivoCancelamento    String?   @map("codigo_motivo_cancelamento") @db.VarChar(5)
+  motivoCancelamento          String?   @map("motivo_cancelamento") @db.VarChar(255)
+  protocoloCancelamento       String?   @map("protocolo_cancelamento") @db.VarChar(100)
+  xmlEventoCancelamento       String?   @map("xml_evento_cancelamento") @db.LongText
+  chaveNfseSubstituida        String?   @map("chave_nfse_substituida") @db.VarChar(50)
+  chaveNfseSubstituta         String?   @map("chave_nfse_substituta") @db.VarChar(50)
+  tomadorId                   Int?      @map("tomador_id")
+  tomadorTipoDocumento        String    @default("CNPJ") @map("tomador_tipo_documento") @db.VarChar(10)
+  tomadorDocumento            String    @map("tomador_documento") @db.VarChar(20)
+  tomadorRazaoSocial          String    @map("tomador_razao_social") @db.VarChar(200)
+  tomadorEmail                String?   @map("tomador_email") @db.VarChar(180)
+  tomadorTelefone             String?   @map("tomador_telefone") @db.VarChar(30)
+  tomadorCep                  String?   @map("tomador_cep") @db.VarChar(8)
+  tomadorLogradouro           String?   @map("tomador_logradouro") @db.VarChar(200)
+  tomadorNumero               String?   @map("tomador_numero") @db.VarChar(30)
+  tomadorComplemento          String?   @map("tomador_complemento") @db.VarChar(100)
+  tomadorBairro               String?   @map("tomador_bairro") @db.VarChar(100)
+  tomadorCodigoMunicipioIbge  String    @default("5101803") @map("tomador_codigo_municipio_ibge") @db.VarChar(7)
+  tomadorNomeMunicipio        String?   @default("Barra do Garças") @map("tomador_nome_municipio") @db.VarChar(120)
+  tomadorUf                   String?   @default("MT") @map("tomador_uf") @db.VarChar(2)
+  codigoCnae                  String    @map("codigo_cnae") @db.VarChar(10)
+  codigoTributacaoNacional    String    @map("codigo_tributacao_nacional") @db.VarChar(6)
+  codigoTributacaoMunicipal   String?   @map("codigo_tributacao_municipal") @db.VarChar(20)
+  codigoNbs                   String    @map("codigo_nbs") @db.VarChar(9)
+  discriminacaoServico        String    @map("discriminacao_servico") @db.Text
+  informacoesComplementares   String?   @map("informacoes_complementares") @db.Text
+  codigoMunicipioPrestacao    String    @default("5101803") @map("codigo_municipio_prestacao") @db.VarChar(7)
+  codigoMunicipioIncidencia   String    @default("5101803") @map("codigo_municipio_incidencia") @db.VarChar(7)
+  valorServicoBruto           Decimal   @default(0.00) @map("valor_servico_bruto") @db.Decimal(15, 2)
+  valorDescontoIncondicionado Decimal   @default(0.00) @map("valor_desconto_incondicionado") @db.Decimal(15, 2)
+  valorDescontoCondicionado   Decimal   @default(0.00) @map("valor_desconto_condicionado") @db.Decimal(15, 2)
+  valorDeducaoMateriais       Decimal   @default(0.00) @map("valor_deducao_materiais") @db.Decimal(15, 2)
+  itensMateriaisJson          String?   @map("itens_materiais_json") @db.LongText
+  baseCalculoIss              Decimal   @default(0.00) @map("base_calculo_iss") @db.Decimal(15, 2)
+  aliquotaIss                 Decimal   @default(2.00) @map("aliquota_iss") @db.Decimal(5, 2)
+  valorIss                    Decimal   @default(0.00) @map("valor_iss") @db.Decimal(15, 2)
+  issRetido                   Boolean   @default(false) @map("iss_retido")
+  tipoRetencaoIss             Int       @default(1) @map("tipo_retencao_iss")
+  valorRetencaoPis            Decimal   @default(0.00) @map("valor_retencao_pis") @db.Decimal(15, 2)
+  valorRetencaoCofins         Decimal   @default(0.00) @map("valor_retencao_cofins") @db.Decimal(15, 2)
+  valorRetencaoInss           Decimal   @default(0.00) @map("valor_retencao_inss") @db.Decimal(15, 2)
+  valorRetencaoIrrf           Decimal   @default(0.00) @map("valor_retencao_irrf") @db.Decimal(15, 2)
+  valorRetencaoCsll           Decimal   @default(0.00) @map("valor_retencao_csll") @db.Decimal(15, 2)
+  valorLiquidoNfse            Decimal   @default(0.00) @map("valor_liquido_nfse") @db.Decimal(15, 2)
+  cstIbsCbs                   String    @default("000") @map("cst_ibs_cbs") @db.VarChar(3)
+  classTribIbsCbs             String    @default("000001") @map("class_trib_ibs_cbs") @db.VarChar(6)
+  baseCalculoIbsCbs           Decimal   @default(0.00) @map("base_calculo_ibs_cbs") @db.Decimal(15, 2)
+  aliquotaCbs                 Decimal   @default(0.90) @map("aliquota_cbs") @db.Decimal(5, 2)
+  valorCbs                    Decimal   @default(0.00) @map("valor_cbs") @db.Decimal(15, 2)
+  aliquotaIbs                 Decimal   @default(0.10) @map("aliquota_ibs") @db.Decimal(5, 2)
+  valorIbs                    Decimal   @default(0.00) @map("valor_ibs") @db.Decimal(15, 2)
+  xmlDpsAssinado              String?   @map("xml_dps_assinado") @db.LongText
+  xmlNfseAutorizado           String?   @map("xml_nfse_autorizado") @db.LongText
+  protocoloSefin              String?   @map("protocolo_sefin") @db.VarChar(100)
+  codigoErroSefin             String?   @map("codigo_erro_sefin") @db.VarChar(30)
+  mensagemErroSefin           String?   @map("mensagem_erro_sefin") @db.Text
+  usuarioEmissorId            Int?      @map("usuario_emissor_id")
+  criadoEm                    DateTime  @default(now()) @map("criado_em")
+  atualizadoEm                DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([status], map: "idx_nfse_emissoes_status")
+  @@index([ambiente], map: "idx_nfse_emissoes_ambiente")
+  @@index([criadoEm], map: "idx_nfse_emissoes_criado_em")
+  @@map("nfse_emissoes_dps")
+}
+
+model NfseHistoricoEventoXml {
+  id                   Int      @id @default(autoincrement())
+  emissaoId            Int      @map("emissao_id")
+  tipoEvento           String   @map("tipo_evento") @db.VarChar(40)
+  statusHttp           Int?     @map("status_http")
+  codigoRetorno        String?  @map("codigo_retorno") @db.VarChar(30)
+  mensagemRetorno      String?  @map("mensagem_retorno") @db.Text
+  payloadEnvioResumo   String?  @map("payload_envio_resumo") @db.LongText
+  payloadRetornoResumo String?  @map("payload_retorno_resumo") @db.LongText
+  tempoRespostaMs      Int?     @map("tempo_resposta_ms")
+  usuarioId            Int?     @map("usuario_id")
+  ipOrigem             String?  @map("ip_origem") @db.VarChar(45)
+  criadoEm             DateTime @default(now()) @map("criado_em")
+
+  @@index([emissaoId], map: "idx_nfse_historico_emissao_id")
+  @@map("nfse_historico_eventos_xml")
+}
+
+model IntegracaoCredencial {
+  id                   Int       @id @default(autoincrement())
+  provedor             String    @unique @db.VarChar(50)
+  identificadorPublico String    @map("identificador_publico") @db.VarChar(200)
+  projetoCloudId       String?   @map("projeto_cloud_id") @db.VarChar(120)
+  contaId              String?   @map("conta_id") @db.VarChar(50)
+  propriedadeId        String?   @map("propriedade_id") @db.VarChar(50)
+  measurementId        String?   @map("measurement_id") @db.VarChar(40)
+  cifradoBase64        String    @map("cifrado_base64") @db.LongText
+  ivHex                String    @map("iv_hex") @db.VarChar(64)
+  authTagHex           String    @map("auth_tag_hex") @db.VarChar(64)
+  ativo                Boolean   @default(true)
+  ultimoTesteEm        DateTime? @map("ultimo_teste_em")
+  ultimoStatusTeste    String?   @map("ultimo_status_teste") @db.VarChar(40)
+  ultimaMensagemTeste  String?   @map("ultima_mensagem_teste") @db.Text
+  usuarioId            Int?      @map("usuario_id")
+  criadoEm             DateTime  @default(now()) @map("criado_em")
+  atualizadoEm         DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([ativo], map: "idx_integracoes_credenciais_ativo")
+  @@map("integracoes_credenciais")
+}
+
+model Ga4SnapshotDiario {
+  id             Int      @id @default(autoincrement())
+  propriedadeId  String   @default("475891835") @map("propriedade_id") @db.VarChar(50)
+  dataReferencia String   @map("data_referencia") @db.VarChar(10)
+  metrica        String   @db.VarChar(80)
+  dimensao       String   @default("GERAL") @db.VarChar(80)
+  valorDimensao  String   @default("TOTAL") @map("valor_dimensao") @db.VarChar(190)
+  valorNumerico  Decimal  @default(0.0000) @map("valor_numerico") @db.Decimal(18, 4)
+  criadoEm       DateTime @default(now()) @map("criado_em")
+  atualizadoEm   DateTime @updatedAt @map("atualizado_em")
+
+  @@unique([propriedadeId, dataReferencia, metrica, dimensao, valorDimensao], map: "uk_ga4_snapshot_dia_met_dim")
+  @@index([propriedadeId, dataReferencia], map: "idx_ga4_snapshot_prop_data")
+  @@map("ga4_snapshots_diarios")
+}
+
+model Cliente {
+  id                          Int       @id @default(autoincrement())
+  tipoPessoa                  String    @default("PJ") @map("tipo_pessoa") @db.VarChar(15)
+  documento                   String    @unique @db.VarChar(30)
+  documentoFormatado          String?   @map("documento_formatado") @db.VarChar(35)
+  razaoSocial                 String    @map("razao_social") @db.VarChar(200)
+  nomeFantasia                String?   @map("nome_fantasia") @db.VarChar(150)
+  situacaoCadastral           String    @default("NAO_CONSULTADO") @map("situacao_cadastral") @db.VarChar(30)
+  motivoSituacaoCadastral     String?   @map("motivo_situacao_cadastral") @db.VarChar(255)
+  dataSituacaoCadastral       DateTime? @map("data_situacao_cadastral") @db.Date
+  dataAbertura                DateTime? @map("data_abertura") @db.Date
+  porte                       String?   @db.VarChar(30)
+  naturezaJuridicaCodigo      String?   @map("natureza_juridica_codigo") @db.VarChar(10)
+  naturezaJuridicaDescricao   String?   @map("natureza_juridica_descricao") @db.VarChar(200)
+  cnaePrincipalCodigo         String?   @map("cnae_principal_codigo") @db.VarChar(10)
+  cnaePrincipalDescricao      String?   @map("cnae_principal_descricao") @db.VarChar(255)
+  cnaesSecundariosJson        String?   @map("cnaes_secundarios_json") @db.LongText
+  optanteSimplesNacional      Boolean?  @map("optante_simples_nacional")
+  dataOpcaoSimples            DateTime? @map("data_opcao_simples") @db.Date
+  optanteMei                  Boolean?  @map("optante_mei")
+  inscricaoMunicipal          String?   @map("inscricao_municipal") @db.VarChar(30)
+  indicadorIm                 String    @default("CONTRIBUINTE") @map("indicador_im") @db.VarChar(20)
+  inscricaoEstadual           String?   @map("inscricao_estadual") @db.VarChar(30)
+  indicadorIe                 String    @default("NAO_CONTRIBUINTE") @map("indicador_ie") @db.VarChar(20)
+  email                       String?   @db.VarChar(180)
+  emailFiscal                 String?   @map("email_fiscal") @db.VarChar(180)
+  telefone                    String?   @db.VarChar(30)
+  celularWhatsapp             String?   @map("celular_whatsapp") @db.VarChar(30)
+  contatoResponsavel          String?   @map("contato_responsavel") @db.VarChar(120)
+  cep                         String?   @db.VarChar(8)
+  logradouro                  String?   @db.VarChar(200)
+  numero                      String?   @db.VarChar(30)
+  complemento                 String?   @db.VarChar(100)
+  bairro                      String?   @db.VarChar(100)
+  codigoMunicipioIbge         String?   @map("codigo_municipio_ibge") @db.VarChar(7)
+  nomeMunicipio               String?   @map("nome_municipio") @db.VarChar(120)
+  uf                          String?   @db.VarChar(2)
+  codigoPaisBacen             String    @default("1058") @map("codigo_pais_bacen") @db.VarChar(4)
+  nomePais                    String    @default("Brasil") @map("nome_pais") @db.VarChar(100)
+  codigoPaisIso2              String    @default("BR") @map("codigo_pais_iso2") @db.VarChar(2)
+  cidadeExterior              String?   @map("cidade_exterior") @db.VarChar(120)
+  estadoProvinciaExterior     String?   @map("estado_provincia_exterior") @db.VarChar(100)
+  codigoPostalExterior        String?   @map("codigo_postal_exterior") @db.VarChar(30)
+  nifExterior                 String?   @map("nif_exterior") @db.VarChar(40)
+  substitutoTributario        Boolean   @default(false) @map("substituto_tributario")
+  exigeRetencaoIss            Boolean   @default(false) @map("exige_retencao_iss")
+  aliquotaIssRetido           Decimal?  @map("aliquota_iss_retido") @db.Decimal(5, 2)
+  exigeRetencaoIrrf           Boolean   @default(false) @map("exige_retencao_irrf")
+  aliquotaIrrf                Decimal?  @default(1.50) @map("aliquota_irrf") @db.Decimal(5, 2)
+  exigeRetencaoCsrf           Boolean   @default(false) @map("exige_retencao_csrf")
+  aliquotaCsrf                Decimal?  @default(4.65) @map("aliquota_csrf") @db.Decimal(5, 2)
+  exigeRetencaoInss           Boolean   @default(false) @map("exige_retencao_inss")
+  aliquotaInss                Decimal?  @default(11.00) @map("aliquota_inss") @db.Decimal(5, 2)
+  statusFiscalCompleto        Boolean   @default(false) @map("status_fiscal_completo")
+  ativo                       Boolean   @default(true)
+  observacoes                 String?   @db.Text
+  ultimaConsultaReceitaEm     DateTime? @map("ultima_consulta_receita_em")
+  criadoPorUsuarioId          Int?      @map("criado_por_usuario_id")
+  criadoEm                    DateTime  @default(now()) @map("criado_em")
+  atualizadoEm                DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([tipoPessoa, ativo, statusFiscalCompleto], map: "idx_clientes_filtro_status")
+  @@index([razaoSocial, nomeFantasia], map: "idx_clientes_busca_nome")
+  @@index([codigoMunicipioIbge, uf], map: "idx_clientes_ibge_uf")
+  @@index([atualizadoEm], map: "idx_clientes_atualizado_em")
+  @@map("clientes")
+}
+
+model ClienteCacheConsultaGovernamental {
+  id              Int      @id @default(autoincrement())
+  tipoConsulta    String   @map("tipo_consulta") @db.VarChar(20)
+  chaveBusca      String   @unique @map("chave_busca") @db.VarChar(40)
+  provedorOrigem  String   @map("provedor_origem") @db.VarChar(50)
+  dadosJson       String   @map("dados_json") @db.LongText
+  validoAte       DateTime @map("valido_ate")
+  contadorAcessos Int      @default(1) @map("contador_acessos")
+  criadoEm        DateTime @default(now()) @map("criado_em")
+  atualizadoEm    DateTime @updatedAt @map("atualizado_em")
+
+  @@index([tipoConsulta, validoAte], map: "idx_cache_tipo_validade")
+  @@map("clientes_cache_consultas_governamentais")
+}
+
+model FaqItem {
+  id           Int      @id @default(autoincrement())
+  pergunta     String   @db.VarChar(300)
+  resposta     String   @db.Text
+  categoria    String   @default("GERAL") @db.VarChar(60)
+  ordem        Int      @default(0)
+  ativo        Boolean  @default(true)
+  criadoEm     DateTime @default(now()) @map("criado_em")
+  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+
+  @@index([ativo, ordem], map: "idx_faqs_ativo_ordem")
+  @@map("faqs_site")
+}
+
+model SeoPalavraChave {
+  id                  Int      @id @default(autoincrement())
+  palavraChave        String   @map("palavra_chave") @db.VarChar(220)
+  cidadeRegiao        String   @default("Barra do Garças - MT") @map("cidade_regiao") @db.VarChar(120)
+  urlAlvo             String   @default("/") @map("url_alvo") @db.VarChar(200)
+  posicaoGoogle       Int?     @map("posicao_google")
+  statusIndexacao     String   @default("ANALISADO") @map("status_indexacao") @db.VarChar(40)
+  concorrentesTopo    String?  @map("concorrentes_topo") @db.VarChar(255)
+  observacoes         String?  @db.Text
+  ultimaVerificacaoEm DateTime @default(now()) @map("ultima_verificacao_em")
+  criadoEm            DateTime @default(now()) @map("criado_em")
+  atualizadoEm        DateTime @updatedAt @map("atualizado_em")
+
+  @@index([posicaoGoogle], map: "idx_seo_posicao")
+  @@map("seo_palavras_chave")
+}
+
+model Agendamento {
+  id                  Int       @id @default(autoincrement())
+  codigoProtocolo     String    @unique @map("codigo_protocolo") @db.VarChar(32)
+  tokenSeguro         String    @unique @map("token_seguro") @db.VarChar(64)
+  servicoId           Int       @map("servico_id")
+  servico             Servico   @relation(fields: [servicoId], references: [id], onDelete: Restrict)
+  servicoNomeSnapshot String    @map("servico_nome_snapshot") @db.VarChar(150)
+  duracaoMinutos      Int       @default(30) @map("duracao_minutos")
+  valorReferencia     Decimal?  @map("valor_referencia") @db.Decimal(10, 2)
+  clienteId           Int?      @map("cliente_id")
+  clienteNome         String    @map("cliente_nome") @db.VarChar(150)
+  clienteEmail        String    @map("cliente_email") @db.VarChar(180)
+  clienteTelefone     String    @map("cliente_telefone") @db.VarChar(30)
+  clienteEmpresa      String?   @map("cliente_empresa") @db.VarChar(150)
+  observacoes         String?   @db.Text
+  dataAgendamento     String    @map("data_agendamento") @db.VarChar(10)
+  horaInicio          String    @map("hora_inicio") @db.VarChar(5)
+  horaFim             String    @map("hora_fim") @db.VarChar(5)
+  inicioUtc           DateTime  @map("inicio_utc")
+  fimUtc              DateTime  @map("fim_utc")
+  status              String    @default("CONFIRMADO") @db.VarChar(25)
+  googleEventId       String?   @map("google_event_id") @db.VarChar(255)
+  googleCalendarId    String?   @map("google_calendar_id") @db.VarChar(255)
+  meetLink            String?   @map("meet_link") @db.VarChar(500)
+  googleSyncStatus    String    @default("NAO_SINCRONIZADO") @map("google_sync_status") @db.VarChar(30)
+  googleSyncErro      String?   @map("google_sync_erro") @db.Text
+  consentimentoLgpd   Boolean   @default(true) @map("consentimento_lgpd")
+  ipOrigem            String?   @map("ip_origem") @db.VarChar(64)
+  origem              String    @default("SITE_PUBLICO") @db.VarChar(30)
+  criadoEm            DateTime  @default(now()) @map("criado_em")
+  atualizadoEm        DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([dataAgendamento, status], map: "idx_agendamentos_data_status")
+  @@index([inicioUtc, fimUtc], map: "idx_agendamentos_utc")
+  @@index([googleEventId], map: "idx_agendamentos_google_event")
+  @@index([clienteEmail], map: "idx_agendamentos_cliente_email")
+  @@map("agendamentos")
+}
+
+model AgendaConfiguracao {
+  id                         Int      @id @default(autoincrement())
+  diasAtivosJson             String   @default("[1,2,3,4,5,6]") @map("dias_ativos_json") @db.VarChar(64)
+  horaAbertura               String   @default("08:00") @map("hora_abertura") @db.VarChar(5)
+  horaFechamento             String   @default("18:00") @map("hora_fechamento") @db.VarChar(5)
+  intervaloAlmocoInicio      String?  @default("12:00") @map("intervalo_almoco_inicio") @db.VarChar(5)
+  intervaloAlmocoFim         String?  @default("13:30") @map("intervalo_almoco_fim") @db.VarChar(5)
+  intervaloSlotMinutos       Int      @default(30) @map("intervalo_slot_minutos")
+  bufferMinutos              Int      @default(15) @map("buffer_minutos")
+  antecedenciaMinimaMinutos  Int      @default(60) @map("antecedencia_minima_minutos")
+  diasMaximosFuturo          Int      @default(30) @map("dias_maximos_futuro")
+  bloquearFeriadosNacionais  Boolean  @default(true) @map("bloquear_feriados_nacionais")
+  statusInicialPadrao        String   @default("CONFIRMADO") @map("status_inicial_padrao") @db.VarChar(25)
+  fusoHorario                String   @default("America/Sao_Paulo") @map("fuso_horario") @db.VarChar(60)
+  googleCalendarId           String   @default("primary") @map("google_calendar_id") @db.VarChar(255)
+  atualizadoEm               DateTime @updatedAt @map("atualizado_em")
+
+  @@map("agenda_configuracoes")
+}
+
+model AgendaBloqueio {
+  id         Int      @id @default(autoincrement())
+  data       String   @db.VarChar(10)
+  diaInteiro Boolean  @default(true) @map("dia_inteiro")
+  horaInicio String?  @map("hora_inicio") @db.VarChar(5)
+  horaFim    String?  @map("hora_fim") @db.VarChar(5)
+  motivo     String   @db.VarChar(200)
+  ativo      Boolean  @default(true)
+  criadoEm   DateTime @default(now()) @map("criado_em")
+
+  @@index([data, ativo], map: "idx_agenda_bloqueios_data_ativo")
+  @@map("agenda_bloqueios")
+}
+
+model SeoSnapshotDiario {
+  id                  Int      @id @default(autoincrement())
+  dataReferencia      String   @map("data_referencia") @db.VarChar(10)
+  urlPagina           String   @map("url_pagina") @db.VarChar(255)
+  palavraChave        String   @default("") @map("palavra_chave") @db.VarChar(180)
+  origem              String   @default("GSC") @db.VarChar(20)
+  cliques             Int      @default(0)
+  impressoes          Int      @default(0)
+  ctrPercentual       Decimal  @default(0.00) @map("ctr_percentual") @db.Decimal(6, 2)
+  posicaoMedia        Decimal  @default(0.00) @map("posicao_media") @db.Decimal(6, 2)
+  sessoesGa4          Int      @default(0) @map("sessoes_ga4")
+  taxaRejeicao        Decimal  @default(0.00) @map("taxa_rejeicao") @db.Decimal(6, 2)
+  conversoes          Int      @default(0)
+  criadoEm            DateTime @default(now()) @map("criado_em")
+
+  @@unique([dataReferencia, urlPagina, palavraChave, origem], map: "uk_seo_snapshot_dia_url_kw")
+  @@index([dataReferencia], map: "idx_seo_snapshot_data")
+  @@index([urlPagina], map: "idx_seo_snapshot_url")
+  @@map("seo_snapshots_diarios")
+}
+
+model SeoDecisaoAutonoma {
+  id                  Int       @id @default(autoincrement())
+  tipoAcao            String    @map("tipo_acao") @db.VarChar(40)
+  caminhoAlvo         String    @map("caminho_alvo") @db.VarChar(255)
+  palavraChaveAlvo    String?   @map("palavra_chave_alvo") @db.VarChar(180)
+  diagnostico         String    @db.Text
+  justificativaDados  String    @map("justificativa_dados") @db.Text
+  valorAnteriorJson   String?   @map("valor_anterior_json") @db.LongText
+  valorPropostoJson   String    @map("valor_proposto_json") @db.LongText
+  impactoEstimado     String    @default("MEDIO") @map("impacto_estimado") @db.VarChar(20)
+  confiancaScore      Int       @default(75) @map("confianca_score")
+  status              String    @default("PENDENTE") @db.VarChar(25)
+  modoExecucao        String    @default("SEMI_AUTONOMO") @map("modo_execucao") @db.VarChar(25)
+  aprovadoPorId       Int?      @map("aprovado_por_id")
+  aplicadoEm          DateTime? @map("aplicado_em")
+  revertidoEm         DateTime? @map("revertido_em")
+  criadoEm            DateTime  @default(now()) @map("criado_em")
+  atualizadoEm        DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([status, criadoEm], map: "idx_seo_decisoes_status_data")
+  @@index([caminhoAlvo], map: "idx_seo_decisoes_caminho")
+  @@map("seo_decisoes_autonomas")
+}
+
+model SeoMetaOverride {
+  id                  Int      @id @default(autoincrement())
+  caminho             String   @unique @db.VarChar(255)
+  metaTitulo          String   @map("meta_titulo") @db.VarChar(160)
+  metaDescricao       String   @map("meta_descricao") @db.VarChar(320)
+  subtituloHero       String?  @map("subtitulo_hero") @db.Text
+  ativo               Boolean  @default(true)
+  origemDecisaoId     Int?     @map("origem_decisao_id")
+  atualizadoPorId     Int?     @map("atualizado_por_id")
+  criadoEm            DateTime @default(now()) @map("criado_em")
+  atualizadoEm        DateTime @updatedAt @map("atualizado_em")
+
+  @@index([ativo], map: "idx_seo_meta_override_ativo")
+  @@map("seo_meta_overrides")
+}
+
+model GbpAvaliacaoCache {
+  id                  Int      @id @default(autoincrement())
+  googleReviewId      String   @unique @map("google_review_id") @db.VarChar(120)
+  autorNome           String   @map("autor_nome") @db.VarChar(150)
+  notaEstrelas        Int      @map("nota_estrelas")
+  comentario          String?  @db.Text
+  respostaEmpresa     String?  @map("resposta_empresa") @db.Text
+  publicadoEm         DateTime @map("publicado_em")
+  visivelNoSite       Boolean  @default(true) @map("visivel_no_site")
+  criadoEm            DateTime @default(now()) @map("criado_em")
+  atualizadoEm        DateTime @updatedAt @map("atualizado_em")
+
+  @@index([visivelNoSite, notaEstrelas], map: "idx_gbp_avaliacao_visivel_nota")
+  @@map("gbp_avaliacoes_cache")
+}
+
+model GbpMetricaDiaria {
+  id                      Int      @id @default(autoincrement())
+  locationId              String   @default("10891585428540635675") @map("location_id") @db.VarChar(64)
+  dataReferencia          String   @map("data_referencia") @db.VarChar(10)
+  impressoesSearchDesktop Int      @default(0) @map("impressoes_search_desktop")
+  impressoesSearchMobile  Int      @default(0) @map("impressoes_search_mobile")
+  impressoesMapsDesktop   Int      @default(0) @map("impressoes_maps_desktop")
+  impressoesMapsMobile    Int      @default(0) @map("impressoes_maps_mobile")
+  cliquesSite             Int      @default(0) @map("cliques_site")
+  cliquesLigacao          Int      @default(0) @map("cliques_ligacao")
+  solicitacoesRota        Int      @default(0) @map("solicitacoes_rota")
+  conversasMensagem       Int      @default(0) @map("conversas_mensagem")
+  agendamentosGbp         Int      @default(0) @map("agendamentos_gbp")
+  origemDados             String   @default("API_PERFORMANCE_V1") @map("origem_dados") @db.VarChar(30)
+  criadoEm                DateTime @default(now()) @map("criado_em")
+  atualizadoEm            DateTime @updatedAt @map("atualizado_em")
+
+  @@unique([locationId, dataReferencia], map: "uk_gbp_metricas_loc_data")
+  @@index([dataReferencia], map: "idx_gbp_metricas_data")
+  @@map("gbp_metricas_diarias")
+}
+
+model GbpPalavraChaveBusca {
+  id               Int      @id @default(autoincrement())
+  locationId       String   @default("10891585428540635675") @map("location_id") @db.VarChar(64)
+  anoMes           String   @map("ano_mes") @db.VarChar(7)
+  termoBusca       String   @map("termo_busca") @db.VarChar(220)
+  impressoes       Int      @default(0)
+  cidadeInferida   String   @default("Vale do Araguaia (MT/GO)") @map("cidade_inferida") @db.VarChar(100)
+  urlAlvoSugerida  String   @default("/") @map("url_alvo_sugerida") @db.VarChar(255)
+  statusOtimizacao String   @default("OPORTUNIDADE") @map("status_otimizacao") @db.VarChar(30)
+  criadoEm         DateTime @default(now()) @map("criado_em")
+  atualizadoEm     DateTime @updatedAt @map("atualizado_em")
+
+  @@unique([locationId, anoMes, termoBusca], map: "uk_gbp_kw_loc_mes_termo")
+  @@index([anoMes, impressoes], map: "idx_gbp_kw_impressoes")
+  @@map("gbp_palavras_chave_busca")
+}
+
+model GbpPostagem {
+  id               Int       @id @default(autoincrement())
+  locationId       String    @default("10891585428540635675") @map("location_id") @db.VarChar(64)
+  googlePostId     String?   @map("google_post_id") @db.VarChar(120)
+  tipoTopico       String    @default("STANDARD") @map("tipo_topico") @db.VarChar(30)
+  titulo           String    @db.VarChar(160)
+  resumo           String    @db.Text
+  imagemUrl        String?   @map("imagem_url") @db.VarChar(500)
+  ctaTipo          String    @default("LEARN_MORE") @map("cta_tipo") @db.VarChar(30)
+  ctaUrlDestino    String    @map("cta_url_destino") @db.VarChar(500)
+  ctaUrlComUtm     String    @map("cta_url_com_utm") @db.VarChar(600)
+  cidadeFoco       String    @default("Barra do Garças - MT") @map("cidade_foco") @db.VarChar(100)
+  statusPublicacao String    @default("PUBLICADO") @map("status_publicacao") @db.VarChar(30)
+  agendadoPara     DateTime? @map("agendado_para")
+  publicadoEm      DateTime? @default(now()) @map("publicado_em")
+  criadoPorId      Int?      @map("criado_por_id")
+  criadoEm         DateTime  @default(now()) @map("criado_em")
+  atualizadoEm     DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([statusPublicacao, criadoEm], map: "idx_gbp_postagens_status_data")
+  @@map("gbp_postagens")
+}
+
+model GbpServicoCatalogo {
+  id                    Int      @id @default(autoincrement())
+  locationId            String   @default("10891585428540635675") @map("location_id") @db.VarChar(64)
+  codigoServico         String   @map("codigo_servico") @db.VarChar(80)
+  nomeServico           String   @map("nome_servico") @db.VarChar(160)
+  categoriaGbp          String   @default("Empresa de software") @map("categoria_gbp") @db.VarChar(120)
+  descricaoOtimizadaSeo String   @map("descricao_otimizada_seo") @db.VarChar(300)
+  urlPaginaSite         String   @default("/servicos") @map("url_pagina_site") @db.VarChar(255)
+  precoReferencia       Decimal? @map("preco_referencia") @db.Decimal(10, 2)
+  cidadesAtendidas      String   @default("Barra do Garças - MT, Pontal do Araguaia - MT, Aragarças - GO") @map("cidades_atendidas") @db.VarChar(200)
+  sincronizadoGbp       Boolean  @default(true) @map("sincronizado_gbp")
+  ativo                 Boolean  @default(true)
+  ordem                 Int      @default(0)
+  atualizadoEm          DateTime @updatedAt @map("atualizado_em")
+
+  @@unique([locationId, codigoServico], map: "uk_gbp_servico_codigo")
+  @@index([ativo, ordem], map: "idx_gbp_servico_ativo_ordem")
+  @@map("gbp_servicos_catalogo")
+}
+
+model MetaContaGerenciada {
+  id                  Int       @id @default(autoincrement())
+  fbPageId            String    @unique(map: "uk_meta_conta_fb_page_id") @map("fb_page_id") @db.VarChar(80)
+  fbPageName          String    @map("fb_page_name") @db.VarChar(180)
+  fbSeguidores        Int       @default(0) @map("fb_seguidores")
+  fbPictureUrl        String?   @map("fb_picture_url") @db.VarChar(500)
+  igBusinessAccountId String?   @map("ig_business_account_id") @db.VarChar(80)
+  igUsername          String?   @map("ig_username") @db.VarChar(120)
+  igName              String?   @map("ig_name") @db.VarChar(180)
+  igSeguidores        Int       @default(0) @map("ig_seguidores")
+  igMediaCount        Int       @default(0) @map("ig_media_count")
+  tokenCifradoBase64  String?   @map("token_cifrado_base64") @db.LongText
+  ivHex               String?   @map("iv_hex") @db.VarChar(64)
+  authTagHex          String?   @map("auth_tag_hex") @db.VarChar(64)
+  ativa               Boolean   @default(true)
+  principal           Boolean   @default(false)
+  ultimaSincronizacao DateTime? @map("ultima_sincronizacao")
+  criadoEm            DateTime  @default(now()) @map("criado_em")
+  atualizadoEm        DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([ativa, principal], map: "idx_meta_contas_ativa_principal")
+  @@map("meta_contas_gerenciadas")
+}
+
+model MetaMetricaDiaria {
+  id                  Int      @id @default(autoincrement())
+  fbPageId            String   @default("100118545834234") @map("fb_page_id") @db.VarChar(80)
+  dataReferencia      String   @map("data_referencia") @db.VarChar(10)
+  igAlcance           Int      @default(0) @map("ig_alcance")
+  igImpressoes        Int      @default(0) @map("ig_impressoes")
+  igEngajamento       Int      @default(0) @map("ig_engajamento")
+  igSalvamentos       Int      @default(0) @map("ig_salvamentos")
+  igCompartilhamentos Int      @default(0) @map("ig_compartilhamentos")
+  igCliquesSite       Int      @default(0) @map("ig_cliques_site")
+  igNovosSeguidores   Int      @default(0) @map("ig_novos_seguidores")
+  fbAlcance           Int      @default(0) @map("fb_alcance")
+  fbImpressoes        Int      @default(0) @map("fb_impressoes")
+  fbEngajamento       Int      @default(0) @map("fb_engajamento")
+  fbCliquesSite       Int      @default(0) @map("fb_cliques_site")
+  fbNovosSeguidores   Int      @default(0) @map("fb_novos_seguidores")
+  origemDados         String   @default("GRAPH_API_V21") @map("origem_dados") @db.VarChar(30)
+  criadoEm            DateTime @default(now()) @map("criado_em")
+  atualizadoEm        DateTime @updatedAt @map("atualizado_em")
+
+  @@unique([fbPageId, dataReferencia], map: "uk_meta_metricas_page_data")
+  @@index([fbPageId, dataReferencia], map: "idx_meta_metricas_page_data")
+  @@map("meta_metricas_diarias")
+}
+
+model MetaPublicacaoCache {
+  id                Int      @id @default(autoincrement())
+  fbPageId          String   @default("100118545834234") @map("fb_page_id") @db.VarChar(80)
+  mediaId           String   @unique(map: "uk_meta_publicacao_media_id") @map("media_id") @db.VarChar(120)
+  plataforma        String   @default("INSTAGRAM") @db.VarChar(20)
+  tipoFormato       String   @default("REELS") @map("tipo_formato") @db.VarChar(30)
+  legenda           String   @db.Text
+  permalink         String   @db.VarChar(500)
+  thumbnailUrl      String?  @map("thumbnail_url") @db.VarChar(500)
+  alcance           Int      @default(0)
+  impressoes        Int      @default(0)
+  curtidas          Int      @default(0)
+  comentarios       Int      @default(0)
+  salvamentos       Int      @default(0)
+  compartilhamentos Int      @default(0)
+  cliquesLink       Int      @default(0) @map("cliques_link")
+  taxaEngajamento   Decimal  @default(0.00) @map("taxa_engajamento") @db.Decimal(6, 2)
+  cidadeDestaque    String   @default("Barra do Garças - MT") @map("cidade_destaque") @db.VarChar(100)
+  publicadoEm       DateTime @map("publicado_em")
+  atualizadoEm      DateTime @updatedAt @map("atualizado_em")
+
+  @@index([fbPageId, alcance], map: "idx_meta_publicacoes_page_alcance")
+  @@map("meta_publicacoes_cache")
+}
+
+model MetaDemografiaCidade {
+  id                   Int      @id @default(autoincrement())
+  fbPageId             String   @default("100118545834234") @map("fb_page_id") @db.VarChar(80)
+  cidadeUf             String   @map("cidade_uf") @db.VarChar(120)
+  seguidoresTotal      Int      @default(0) @map("seguidores_total")
+  alcanceEstimado      Int      @default(0) @map("alcance_estimado")
+  percentualPublico    Decimal  @default(0.00) @map("percentual_publico") @db.Decimal(5, 2)
+  faixaEtariaDominante String   @default("35-54 anos") @map("faixa_etaria_dominante") @db.VarChar(30)
+  atualizadoEm         DateTime @updatedAt @map("atualizado_em")
+
+  @@unique([fbPageId, cidadeUf], map: "uk_meta_demografia_page_cidade")
+  @@index([fbPageId, seguidoresTotal], map: "idx_meta_demografia_page_seg")
+  @@map("meta_demografia_cidades")
+}
+
+model SocialStudioAgendamento {
+  id                   Int       @id @default(autoincrement())
+  fbPageId             String    @map("fb_page_id") @db.VarChar(80)
+  igBusinessAccountId  String?   @map("ig_business_account_id") @db.VarChar(80)
+  tituloInterno        String    @map("titulo_interno") @db.VarChar(160)
+  canaisJson           String    @default("[\"INSTAGRAM\",\"FACEBOOK\"]") @map("canais_json") @db.VarChar(120)
+  formato              String    @default("FEED_IMAGEM") @db.VarChar(30)
+  legenda              String    @db.Text
+  hashtags             String?   @db.Text
+  primeiroComentario   String?   @map("primeiro_comentario") @db.Text
+  linkDestino          String?   @map("link_destino") @db.VarChar(500)
+  linkComUtm           String?   @map("link_com_utm") @db.VarChar(600)
+  midiasJson           String    @default("[]") @map("midias_json") @db.LongText
+  capaReelUrl          String?   @map("capa_reel_url") @db.VarChar(500)
+  crossPostGbp         Boolean   @default(false) @map("cross_post_gbp")
+  status               String    @default("RASCUNHO") @db.VarChar(30)
+  agendadoPara         DateTime? @map("agendado_para")
+  publicadoEm          DateTime? @map("publicado_em")
+  igMediaIdPublicado   String?   @map("ig_media_id_publicado") @db.VarChar(120)
+  fbPostIdPublicado    String?   @map("fb_post_id_publicado") @db.VarChar(120)
+  gbpPostIdPublicado   String?   @map("gbp_post_id_publicado") @db.VarChar(120)
+  tentativas           Int       @default(0)
+  ultimoErro           String?   @map("ultimo_erro") @db.Text
+  criadoPorId          Int?      @map("criado_por_id")
+  aprovadoPorId        Int?      @map("aprovado_por_id")
+  criadoEm             DateTime  @default(now()) @map("criado_em")
+  atualizadoEm         DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([fbPageId, status, agendadoPara], map: "idx_studio_page_status_data")
+  @@index([status, agendadoPara], map: "idx_studio_fila_cron")
+  @@map("social_studio_agendamentos")
+}
+
+model SocialStudioBibliotecaMidia {
+  id              Int      @id @default(autoincrement())
+  fbPageId        String   @map("fb_page_id") @db.VarChar(80)
+  nomeArquivo     String   @map("nome_arquivo") @db.VarChar(200)
+  urlPublicaHttps String   @map("url_publica_https") @db.VarChar(500)
+  tipoMidia       String   @default("IMAGE") @map("tipo_midia") @db.VarChar(20)
+  larguraPx       Int?     @map("largura_px")
+  alturaPx        Int?     @map("altura_px")
+  tamanhoBytes    Int?     @map("tamanho_bytes")
+  tags            String?  @db.VarChar(255)
+  criadoPorId     Int?     @map("criado_por_id")
+  criadoEm        DateTime @default(now()) @map("criado_em")
+
+  @@index([fbPageId, criadoEm], map: "idx_studio_midia_page")
+  @@map("social_studio_biblioteca_midia")
+}
+
+model SocialStudioLogExecucao {
+  id            Int      @id @default(autoincrement())
+  agendamentoId Int      @map("agendamento_id")
+  canal         String   @db.VarChar(30)
+  etapa         String   @db.VarChar(60)
+  sucesso       Boolean  @default(true)
+  codigoHttp    Int?     @map("codigo_http")
+  detalheJson   String?  @map("detalhe_json") @db.LongText
+  criadoEm      DateTime @default(now()) @map("criado_em")
+
+  @@index([agendamentoId, criadoEm], map: "idx_studio_log_agendamento")
+  @@map("social_studio_logs_execucao")
+}
+
+// ============================================================================
+// IDENTIDADE, 2FA (TOTP), OAUTH SOCIAL (GOOGLE/FACEBOOK) E RBAC/PBAC GRANULAR
+// ============================================================================
+
+model AdminRole {
+  id               Int                   @id @default(autoincrement())
+  slug             String                @unique @db.VarChar(60)
+  nome             String                @db.VarChar(100)
+  descricao        String?               @db.VarChar(255)
+  exige2fa         Boolean               @default(false) @map("exige_2fa")
+  sistemaProtegido Boolean               @default(false) @map("sistema_protegido")
+  ativo            Boolean               @default(true)
+  criadoEm         DateTime              @default(now()) @map("criado_em")
+  atualizadoEm     DateTime              @updatedAt @map("atualizado_em")
+
+  usuarios         Usuario[]
+  permissoes       AdminRolePermission[]
+
+  @@map("admin_roles")
+}
+
+model AdminScreen {
+  id           Int                   @id @default(autoincrement())
+  slug         String                @unique @db.VarChar(80)
+  grupo        String                @db.VarChar(60)
+  nome         String                @db.VarChar(120)
+  rotaFrontend String                @map("rota_frontend") @db.VarChar(160)
+  descricao    String?               @db.VarChar(255)
+  ordem        Int                   @default(0)
+  ativo        Boolean               @default(true)
+
+  permissoesPerfil  AdminRolePermission[]
+  excecoesUsuario   AdminUserPermission[]
+
+  @@index([grupo, ordem])
+  @@map("admin_screens")
+}
+
+model AdminPermission {
+  id          Int                   @id @default(autoincrement())
+  acao        String                @unique @db.VarChar(40)
+  rotulo      String                @db.VarChar(80)
+  descricao   String?               @db.VarChar(255)
+  nivelRisco  String                @default("baixo") @map("nivel_risco") @db.VarChar(20)
+
+  permissoesPerfil AdminRolePermission[]
+  excecoesUsuario  AdminUserPermission[]
+
+  @@map("admin_permissions")
+}
+
+model AdminRolePermission {
+  id           Int             @id @default(autoincrement())
+  roleId       Int             @map("role_id")
+  screenId     Int             @map("screen_id")
+  permissionId Int             @map("permission_id")
+  criadoEm     DateTime        @default(now()) @map("criado_em")
+
+  role         AdminRole       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  screen       AdminScreen     @relation(fields: [screenId], references: [id], onDelete: Cascade)
+  permission   AdminPermission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, screenId, permissionId], map: "uq_role_screen_perm")
+  @@map("admin_role_permissions")
+}
+
+model AdminUserPermission {
+  id             Int             @id @default(autoincrement())
+  usuarioId      Int             @map("usuario_id")
+  screenId       Int             @map("screen_id")
+  permissionId   Int             @map("permission_id")
+  efeito         String          @db.VarChar(10) // ALLOW | DENY
+  motivo         String?         @db.VarChar(255)
+  concedidoPorId Int?            @map("concedido_por_id")
+  criadoEm       DateTime        @default(now()) @map("criado_em")
+
+  usuario        Usuario         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  screen         AdminScreen     @relation(fields: [screenId], references: [id], onDelete: Cascade)
+  permission     AdminPermission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, screenId, permissionId], map: "uq_user_screen_perm")
+  @@map("admin_user_permissions")
+}
+
+model AdminUserMfa {
+  id                Int       @id @default(autoincrement())
+  usuarioId         Int       @unique @map("usuario_id")
+  segredoCifradoB64 String    @map("segredo_cifrado_b64") @db.Text
+  segredoIvHex      String    @map("segredo_iv_hex") @db.VarChar(32)
+  segredoAuthTagHex String    @map("segredo_auth_tag_hex") @db.VarChar(64)
+  ativo             Boolean   @default(false)
+  ultimoPassoUsado  BigInt?   @map("ultimo_passo_usado")
+  ativadoEm         DateTime? @map("ativado_em")
+  atualizadoEm      DateTime  @updatedAt @map("atualizado_em")
+
+  usuario           Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@map("admin_user_mfa")
+}
+
+model AdminMfaBackupCode {
+  id         Int       @id @default(autoincrement())
+  usuarioId  Int       @map("usuario_id")
+  codigoHash String    @map("codigo_hash") @db.VarChar(255)
+  usado      Boolean   @default(false)
+  usadoEm    DateTime? @map("usado_em")
+  criadoEm   DateTime  @default(now()) @map("criado_em")
+
+  usuario    Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, usado])
+  @@map("admin_mfa_backup_codes")
+}
+
+model AdminTrustedDevice {
+  id              String   @id @db.VarChar(64)
+  usuarioId       Int      @map("usuario_id")
+  tokenHash       String   @unique @map("token_hash") @db.VarChar(128)
+  fingerprintHash String   @map("fingerprint_hash") @db.VarChar(128)
+  nomeDispositivo String   @map("nome_dispositivo") @db.VarChar(120)
+  ipCriacao       String?  @map("ip_criacao") @db.VarChar(45)
+  ultimoUsoEm     DateTime @default(now()) @map("ultimo_uso_em")
+  expiraEm        DateTime @map("expira_em")
+  revogado        Boolean  @default(false)
+  criadoEm        DateTime @default(now()) @map("criado_em")
+
+  usuario         Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, revogado, expiraEm])
+  @@map("admin_trusted_devices")
+}
+
+model AdminOAuthIdentity {
+  id                     Int       @id @default(autoincrement())
+  usuarioId              Int       @map("usuario_id")
+  provedor               String    @db.VarChar(20) // google | facebook
+  providerUserId         String    @map("provider_user_id") @db.VarChar(191)
+  emailProvedor          String    @map("email_provedor") @db.VarChar(255)
+  emailVerificado        Boolean   @default(false) @map("email_verificado")
+  nomeProvedor           String?   @map("nome_provedor") @db.VarChar(150)
+  avatarUrl              String?   @map("avatar_url") @db.VarChar(500)
+  accessTokenCifradoB64  String?   @map("access_token_cifrado_b64") @db.Text
+  accessTokenIvHex       String?   @map("access_token_iv_hex") @db.VarChar(32)
+  accessTokenAuthTagHex  String?   @map("access_token_auth_tag_hex") @db.VarChar(64)
+  vinculadoEm            DateTime  @default(now()) @map("vinculado_em")
+  ultimoUsoEm            DateTime? @map("ultimo_uso_em")
+
+  usuario                Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([provedor, providerUserId], map: "uq_provider_uid")
+  @@unique([usuarioId, provedor], map: "uq_user_provider")
+  @@map("admin_oauth_identities")
+}
+
+// ==============================================================================
+// CENTRAL DO ASSINANTE ("MINHA INTERVIA") — FATURAS, REPAROS & OUVIDORIA AUDITADA
+// ==============================================================================
+
+model FaturaAssinante {
+  id                  Int       @id @default(autoincrement())
+  cpfCnpj             String    @map("cpf_cnpj") @db.VarChar(20)
+  nomeAssinante       String    @map("nome_assinante") @db.VarChar(180)
+  enderecoInstalacao  String?   @map("endereco_instalacao") @db.VarChar(255)
+  planoNome           String    @map("plano_nome") @db.VarChar(140)
+  velocidadeMbps      Int       @default(600) @map("velocidade_mbps")
+  competencia         String    @db.VarChar(40) // ex.: "Dezembro 2026"
+  mesRef              String    @map("mes_ref") @db.VarChar(7) // ex.: "2026-12"
+  codigoFatura        String    @unique @map("codigo_fatura") @db.VarChar(40)
+  valor               Decimal   @db.Decimal(10, 2)
+  vencimento          DateTime  @db.Date
+  dataPagamento       DateTime? @map("data_pagamento")
+  status              String    @default("em_aberto") @db.VarChar(20) // paga | em_aberto | em_atraso
+  linhaDigitavel      String    @map("linha_digitavel") @db.VarChar(120)
+  codigoPixCopiaCola  String    @map("codigo_pix_copia_cola") @db.Text
+  criadoEm            DateTime  @default(now()) @map("criado_em")
+  atualizadoEm        DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([cpfCnpj, mesRef])
+  @@map("faturas_assinantes")
+}
+
+model ChamadoAssinante {
+  id                  Int       @id @default(autoincrement())
+  protocolo           String    @unique @db.VarChar(32)
+  cpfCnpj             String    @map("cpf_cnpj") @db.VarChar(20)
+  nomeAssinante       String    @map("nome_assinante") @db.VarChar(180)
+  contatoWhatsapp     String?   @map("contato_whatsapp") @db.VarChar(30)
+  tipo                String    @db.VarChar(30) // reparo | ouvidoria | desbloqueio | financeiro
+  categoria           String    @db.VarChar(120)
+  descricao           String    @db.Text
+  prioridade          String    @default("normal") @db.VarChar(20) // normal | alta | urgente
+  status              String    @default("aberto") @db.VarChar(25) // aberto | em_analise | resolvido
+  respostaEquipe      String?   @map("resposta_equipe") @db.Text
+  auditado            Boolean   @default(true)
+  ipOrigem            String?   @map("ip_origem") @db.VarChar(64)
+  userAgent           String?   @map("user_agent") @db.VarChar(255)
+  criadoEm            DateTime  @default(now()) @map("criado_em")
+  atualizadoEm        DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([cpfCnpj, criadoEm])
+  @@index([tipo, status])
+  @@map("chamados_assinantes")
+}
+
+model PlanoCategoria {
+  id            Int            @id @default(autoincrement())
+  nome          String         @db.VarChar(120)
+  slug          String         @unique @db.VarChar(120)
+  descricao     String?        @db.Text
+  tecnologia    String         @default("fibra") @db.VarChar(30) // fibra | radio | airgrid
+  publicoAlvo   String         @default("residencial") @map("publico_alvo") @db.VarChar(40) // residencial | pequena_empresa | grande_empresa | chacara | fazenda
+  icone         String?        @db.VarChar(60)
+  ordemExibicao Int            @default(0) @map("ordem_exibicao")
+  ativo         Boolean        @default(true)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  deletedAt     DateTime?      @map("deleted_at")
+
+  planos        PlanoServico[]
+  landingPages  LandingPage[]
+
+  @@index([ativo, ordemExibicao], map: "idx_planos_cat_ativo_ordem")
+  @@index([tecnologia, publicoAlvo], map: "idx_planos_cat_tec_pub")
+  @@map("planos_categorias")
+}
+
+model PlanoServico {
+  id              Int            @id @default(autoincrement())
+  categoriaId     Int            @map("categoria_id")
+  nome            String         @db.VarChar(150)
+  slug            String         @unique @db.VarChar(150)
+  velocidadeMbps  Int            @map("velocidade_mbps")
+  velocidadeLabel String         @map("velocidade_label") @db.VarChar(40)
+  tecnologia      String         @default("fibra") @db.VarChar(30) // fibra | radio | airgrid
+  publicoAlvo     String         @default("residencial") @map("publico_alvo") @db.VarChar(40) // residencial | pequena_empresa | grande_empresa | chacara | fazenda
+  precoMensal     Decimal        @map("preco_mensal") @db.Decimal(10, 2)
+  exibirPreco     Boolean        @default(false) @map("exibir_preco")
+  beneficios      Json
+  observacao      String?        @db.Text
+  imagemPath      String?        @map("imagem_path") @db.VarChar(500)
+  destaque        Boolean        @default(false)
+  ordemExibicao   Int            @default(0) @map("ordem_exibicao")
+  ativo           Boolean        @default(true)
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  deletedAt       DateTime?      @map("deleted_at")
+
+  categoria       PlanoCategoria @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+
+  @@index([categoriaId, ativo, ordemExibicao], map: "idx_planos_cat_ativo_ordem")
+  @@index([tecnologia, publicoAlvo], map: "idx_planos_tec_pub")
+  @@index([destaque, ativo], map: "idx_planos_destaque_ativo")
+  @@index([deletedAt], map: "idx_planos_deleted_at")
+  @@map("planos_servicos")
+}
+
+model InstitucionalQuemSomos {
+  id                       Int      @id @default(autoincrement())
+  tituloPrincipal          String   @map("titulo_principal") @db.VarChar(255)
+  subtitulo                String   @db.Text
+  bannerPath               String   @map("banner_path") @db.VarChar(500)
+  bannerAlt                String   @map("banner_alt") @db.VarChar(255)
+  historiaCompleta         String   @map("historia_completa") @db.LongText
+  missao                   String   @db.Text
+  visao                    String   @db.Text
+  valoresJson              Json     @map("valores_json")
+  razaoSocial              String   @map("razao_social") @db.VarChar(200)
+  nomeFantasia             String   @map("nome_fantasia") @db.VarChar(120)
+  cnpj                     String   @db.VarChar(25)
+  situacaoCadastral        String   @default("ATIVA") @map("situacao_cadastral") @db.VarChar(40)
+  dataAberturaCnpj         DateTime @map("data_abertura_cnpj") @db.Date
+  cnaePrincipal            String   @map("cnae_principal") @db.VarChar(255)
+  cnaesSecundarios         String?  @map("cnaes_secundarios") @db.Text
+  registroAnatel           String   @map("registro_anatel") @db.VarChar(255)
+  descricaoRegulatoria     String   @map("descricao_regulatoria") @db.Text
+  enderecoCompleto         String   @map("endereco_completo") @db.VarChar(300)
+  telefoneContato          String   @map("telefone_contato") @db.VarChar(50)
+  whatsappContato          String   @default("(66) 9 8413-0316") @map("whatsapp_contato") @db.VarChar(50)
+  emailContato             String   @map("email_contato") @db.VarChar(150)
+  areaCobertura            String   @map("area_cobertura") @db.Text
+  horarioAtendimento       String   @map("horario_atendimento") @db.VarChar(200)
+  metricasProvaSocialJson  Json     @map("metricas_prova_social_json")
+  diferenciaisJson         Json     @map("diferenciais_json")
+  ctaTitulo                String   @map("cta_titulo") @db.VarChar(255)
+  ctaTexto                 String   @map("cta_texto") @db.Text
+  ctaWhatsappMsg           String   @map("cta_whatsapp_msg") @db.VarChar(400)
+  ativo                    Boolean  @default(true)
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  @@map("institucional_quem_somos")
+}
+
+model InstitucionalScmAnatel {
+  id                              Int                  @id @default(autoincrement())
+  tituloPrincipal                 String               @map("titulo_principal") @db.VarChar(255)
+  subtitulo                       String               @db.Text
+  badgeDestaque                   String               @map("badge_destaque") @db.VarChar(150)
+  conteudoIntroducao              String               @map("conteudo_introducao") @db.Text
+  razaoSocial                     String               @map("razao_social") @db.VarChar(200)
+  nomeFantasia                    String               @map("nome_fantasia") @db.VarChar(120)
+  cnpj                            String               @db.VarChar(25)
+  dataAberturaCnpj                DateTime             @map("data_abertura_cnpj") @db.Date
+  cnaePrincipal                   String               @map("cnae_principal") @db.VarChar(255)
+  dataProtocoloScm                DateTime?            @map("data_protocolo_scm") @db.Date
+  numeroAtoAnatel                 String?              @map("numero_ato_anatel") @db.VarChar(200)
+  numeroFistel                    String?              @map("numero_fistel") @db.VarChar(120)
+  numeroProcessoSei               String?              @map("numero_processo_sei") @db.VarChar(120)
+  deliberacaoAnatel               String?              @map("deliberacao_anatel") @db.VarChar(300)
+  situacaoRegulatoria             String               @default("ATIVA / AUTORIZADA") @map("situacao_regulatoria") @db.VarChar(120)
+  linkConsultaAnatel              String?              @map("link_consulta_anatel") @db.VarChar(500)
+  linkDocumentoPublicacaoAnatel   String?              @map("link_documento_publicacao_anatel") @db.VarChar(500)
+  textoTransparenciaCompleta      String               @map("texto_transparencia_completa") @db.LongText
+  normasJson                      Json                 @map("normas_json")
+  enderecoCompleto                String               @map("endereco_completo") @db.VarChar(300)
+  telefoneContato                 String               @map("telefone_contato") @db.VarChar(50)
+  emailContato                    String               @map("email_contato") @db.VarChar(150)
+  horarioOuvidoria                String               @map("horario_ouvidoria") @db.VarChar(220)
+  ativo                           Boolean              @default(true)
+  createdAt                       DateTime             @default(now()) @map("created_at")
+  updatedAt                       DateTime             @updatedAt @map("updated_at")
+
+  documentos                      ScmAnatelDocumento[]
+
+  @@map("institucional_scm_anatel")
+}
+
+model ScmAnatelDocumento {
+  id            Int                    @id @default(autoincrement())
+  scmId         Int                    @map("scm_id")
+  titulo        String                 @db.VarChar(200)
+  descricao     String?                @db.Text
+  arquivoPath   String                 @map("arquivo_path") @db.VarChar(500)
+  tipoDocumento String                 @default("PDF") @map("tipo_documento") @db.VarChar(40)
+  validade      String?                @db.VarChar(120)
+  ordem         Int                    @default(0)
+  ativo         Boolean                @default(true)
+  createdAt     DateTime               @default(now()) @map("created_at")
+  updatedAt     DateTime               @updatedAt @map("updated_at")
+
+  scm           InstitucionalScmAnatel @relation(fields: [scmId], references: [id], onDelete: Cascade)
+
+  @@index([scmId, ativo, ordem], map: "idx_scm_doc_ativo_ordem")
+  @@map("scm_anatel_documentos")
+}
+
+model SpeedtestConfig {
+  id                       Int      @id @default(autoincrement())
+  modoOperacao             String   @default("engine_local") @map("modo_operacao") @db.VarChar(30) // ookla_embed | ookla_api | engine_local
+  ooklaEmbedUrl            String?  @map("ookla_embed_url") @db.Text
+  ooklaServerId            String?  @map("ookla_server_id") @db.VarChar(80)
+  tituloPagina             String   @map("titulo_pagina") @db.VarChar(200)
+  subtituloPagina          String   @map("subtitulo_pagina") @db.Text
+  mensagemDicaWifi         String   @map("mensagem_dica_wifi") @db.Text
+  mensagemDicaLan          String   @map("mensagem_dica_lan") @db.Text
+  exibirIpCliente          Boolean  @default(true) @map("exibir_ip_cliente")
+  permitirHistoricoPublico Boolean  @default(true) @map("permitir_historico_publico")
+  ativo                    Boolean  @default(true)
+  updatedAt                DateTime @updatedAt @map("updated_at")
+
+  @@map("speedtest_config")
+}
+
+model SpeedtestResultado {
+  id                Int      @id @default(autoincrement())
+  downloadMbps      Decimal  @map("download_mbps") @db.Decimal(10, 2)
+  uploadMbps        Decimal  @map("upload_mbps") @db.Decimal(10, 2)
+  pingMs            Decimal  @map("ping_ms") @db.Decimal(10, 2)
+  jitterMs          Decimal  @map("jitter_ms") @db.Decimal(10, 2)
+  tipoConexao       String   @default("desconhecido") @map("tipo_conexao") @db.VarChar(25) // wifi | lan | desconhecido
+  frequenciaWifi    String   @default("nao_aplicavel") @map("frequencia_wifi") @db.VarChar(25) // 2.4ghz | 5ghz | 6ghz | nao_aplicavel
+  ipCliente         String?  @map("ip_cliente") @db.VarChar(45)
+  servidorUtilizado String   @default("Intervia — Barra do Garças/MT") @map("servidor_utilizado") @db.VarChar(180)
+  userAgent         String?  @map("user_agent") @db.VarChar(255)
+  diagnosticoGerado String?  @map("diagnostico_gerado") @db.Text
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@index([tipoConexao, createdAt], map: "idx_speedtest_tipo_data")
+  @@index([createdAt], map: "idx_speedtest_data")
+  @@map("speedtest_resultados")
+}
+
+model PosVendaManifestacao {
+  id                  Int       @id @default(autoincrement())
+  protocolo           String    @unique @db.VarChar(32)
+  tipo                String    @db.VarChar(25) // reclamacao | duvida | elogio | sugestao
+  categoria           String    @db.VarChar(120)
+  nomeCliente         String    @map("nome_cliente") @db.VarChar(160)
+  telefone            String    @db.VarChar(30)
+  email               String    @db.VarChar(180)
+  documento           String?   @db.VarChar(30)
+  cidadeBairro        String    @map("cidade_bairro") @db.VarChar(160)
+  descricao           String    @db.LongText
+  anexoPath           String?   @map("anexo_path") @db.VarChar(500)
+  status              String    @default("aberta") @db.VarChar(25) // aberta | em_analise | respondida | concluida
+  respostaEquipe      String?   @map("resposta_equipe") @db.LongText
+  notasInternas       String?   @map("notas_internas") @db.Text
+  respondidoPor       Int?      @map("respondido_por")
+  respondidoPorNome   String?   @map("respondido_por_nome") @db.VarChar(120)
+  respondidoEm        DateTime? @map("respondido_em")
+  prazoSlaEm          DateTime  @map("prazo_sla_em")
+  slaCumprido         Boolean?  @map("sla_cumprido")
+  notificacaoEnviada  Boolean   @default(false) @map("notificacao_enviada")
+  ipOrigem            String?   @map("ip_origem") @db.VarChar(45)
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, prazoSlaEm], map: "idx_pos_venda_status_sla")
+  @@index([tipo, categoria], map: "idx_pos_venda_tipo_cat")
+  @@index([createdAt], map: "idx_pos_venda_created")
+  @@map("pos_venda_manifestacoes")
+}
+
+model PosVendaFeriado {
+  id          Int      @id @default(autoincrement())
+  dataFeriado DateTime @unique @map("data_feriado") @db.Date
+  descricao   String   @db.VarChar(160)
+  tipo        String   @default("nacional") @db.VarChar(25) // nacional | estadual | municipal
+  ativo       Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([ativo, dataFeriado], map: "idx_feriados_ativo_data")
+  @@map("pos_venda_feriados")
+}
+
+model FaqRicoItem {
+  id               Int      @id @default(autoincrement())
+  categoria        String   @db.VarChar(80)
+  pergunta         String   @db.VarChar(300)
+  respostaCompleta String   @map("resposta_completa") @db.LongText
+  midiaTipo        String   @default("nenhuma") @map("midia_tipo") @db.VarChar(30) // nenhuma | imagem | youtube | instagram_reels | x
+  midiaUrl         String?  @map("midia_url") @db.VarChar(500)
+  imagemPath       String?  @map("imagem_path") @db.VarChar(500)
+  ordem            Int      @default(0)
+  ativo            Boolean  @default(true)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@index([ativo, categoria, ordem], map: "idx_faq_itens_cat_ordem")
+  @@map("faq_itens")
+}
+
+model NoticiaEvento {
+  id              Int       @id @default(autoincrement())
+  titulo          String    @db.VarChar(200)
+  slug            String    @unique @db.VarChar(220)
+  resumo          String    @db.VarChar(400)
+  conteudo        String    @db.LongText
+  categoria       String    @db.VarChar(30) // eventos | infraestrutura | comunidade | novidades | na_midia
+  statusEvento    String    @default("nenhum") @map("status_evento") @db.VarChar(20) // nenhum | proximo | ao_vivo | concluido
+  dataEvento      DateTime? @map("data_evento")
+  localEvento     String?   @map("local_evento") @db.VarChar(200)
+  imagemCapa      String    @map("imagem_capa") @db.VarChar(500)
+  galeriaJson     String?   @map("galeria_json") @db.LongText
+  videoPreviewUrl String?   @map("video_preview_url") @db.VarChar(500)
+  midiaKitUrl     String?   @map("midia_kit_url") @db.VarChar(500)
+  destaque        Boolean   @default(false)
+  status          String    @default("rascunho") @db.VarChar(20) // rascunho | publicado
+  publicadoEm     DateTime  @default(now()) @map("publicado_em")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@index([status, destaque, publicadoEm], map: "idx_noticias_pub_destaque")
+  @@index([categoria, statusEvento], map: "idx_noticias_cat_evento")
+  @@map("noticias_eventos")
+}
+
+model SocialPostCarrossel {
+  id             Int      @id @default(autoincrement())
+  plataforma     String   @db.VarChar(20) // instagram | youtube | facebook | x | linkedin
+  formato        String   @default("post_4_5") @db.VarChar(20) // post_4_5 | reel_9_16 | carrossel
+  tituloCurto    String   @map("titulo_curto") @db.VarChar(140)
+  legenda        String?  @db.VarChar(500)
+  imagemCapa     String   @map("imagem_capa") @db.VarChar(500)
+  galeriaJson    String?  @map("galeria_json") @db.LongText
+  videoLoopUrl   String?  @map("video_loop_url") @db.VarChar(500)
+  urlOriginal    String   @map("url_original") @db.VarChar(500)
+  destaqueFixado Boolean  @default(false) @map("destaque_fixado")
+  ordem          Int      @default(0)
+  ativo          Boolean  @default(true)
+  publicadoEm    DateTime @default(now()) @map("publicado_em")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@index([ativo, destaqueFixado, ordem], map: "idx_social_ativo_fix_ordem")
+  @@index([plataforma, ativo], map: "idx_social_plataforma_ativo")
+  @@map("social_posts_carrossel")
+}
+
+model MidiaKitArquivo {
+  id         Int      @id @default(autoincrement())
+  titulo     String   @db.VarChar(160)
+  descricao  String?  @db.VarChar(300)
+  tipo       String   @db.VarChar(20) // logo | fotos | release
+  arquivoUrl String   @map("arquivo_url") @db.VarChar(500)
+  ativo      Boolean  @default(true)
+  ordem      Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([ativo, ordem], map: "idx_midia_kit_ativo_ordem")
+  @@map("midia_kit_arquivos")
+}
+
+
+
+
+
+

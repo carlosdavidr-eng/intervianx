@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 450" class="bandeira-svg" width="22" height="16" aria-hidden="true">
+  <rect width="750" height="450" fill="#000000" rx="28"/>
+  <rect y="150" width="750" height="150" fill="#dd0000"/>
+  <path d="M 0,300 L 750,300 L 750,422 A 28,28 0 0,1 722,450 L 28,450 A 28,28 0 0,1 0,422 Z" fill="#ffce00"/>
+</svg>
+

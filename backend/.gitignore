@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+*.env
+*.key
+*.pem
+uploads/*
+!uploads/.gitkeep
+*.log
+.DS_Store

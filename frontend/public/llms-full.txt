@@ -1,0 +1,28 @@
+# Intervia Fibra Óptica — Documentação Completa para Agentes de IA (`llms-full.txt`)
+
+## Identificação Empresarial
+- **Razão Social:** INTERVIA SOLUCOES DE INFORMATICA LTDA
+- **Nome Fantasia:** Intervia
+- **Slogan:** A internet do seu jeito.
+- **CNPJ:** 10.388.952/0001-88 (Constituição: 02/10/2008 · EPP · 206-2)
+- **CNAE Principal:** 61.10-8-03 — Serviços de comunicação multimídia - SCM
+- **CNAEs Secundários:** 61.90-6-01 (Provedores de acesso), 61.90-6-02 (VOIP), 62.09-1-00 (Suporte técnico e manutenção de TI), 47.52-1-00, 95.11-8-00
+- **Endereço:** Rua C, Quadra 32, Lote 14, Jardim Ouro Fino, Barra do Garças - MT, CEP 78.600-584
+- **Telefone / WhatsApp:** (66) 3402-4100
+- **E-mail Institucional:** adm@intervia.net.br
+- **Portal Público:** https://intervia.net.br
+- **API REST:** https://api.intervia.net.br
+
+## Catálogo de Planos e Serviços
+1. **Fibra 400 Mega (Residencial B2C):** FTTH 100% fibra óptica, Wi-Fi Dual Band incluso.
+2. **Fibra 600 Mega (Residencial B2C):** FTTH com Wi-Fi 6 incluso e opção Wi-Fi Mesh.
+3. **Fibra 1 Giga (Residencial B2C):** Máxima velocidade FTTH com Wi-Fi 6 de alta potência.
+4. **Banda Larga Empresarial & Link Dedicado (B2B):** Banda 100% garantida e simétrica, SLA contratual, IP Fixo e suporte NOC.
+5. **Telefonia VoIP Empresarial:** Ramais em nuvem e portabilidade numérica sobre protocolo IP.
+
+## Endpoints Públicos de Consulta
+- `GET https://api.intervia.net.br/api/cobertura/consultar-cep?cep=78600584`
+- `GET https://api.intervia.net.br/api/cobertura/bairros`
+- `GET https://api.intervia.net.br/api/cobertura/status-rede`
+- `GET https://api.intervia.net.br/api/servicos`
+- `GET https://api.intervia.net.br/api/agendamentos/servicos`

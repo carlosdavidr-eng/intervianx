@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 500" width="24" height="17" class="bandeira-svg">
+  <rect width="750" height="500" fill="#aa151b" rx="28"/>
+  <rect y="125" width="750" height="250" fill="#f1bf00"/>
+  <!-- Brasão Simplificado e Estilizado da Espanha -->
+  <g transform="translate(180, 180) scale(0.7)">
+    <!-- Coroa -->
+    <path d="M 30,30 L 45,50 L 70,30 L 95,50 L 110,30 L 105,70 L 35,70 Z" fill="#aa151b" stroke="#f1bf00" stroke-width="4"/>
+    <circle cx="70" cy="22" r="8" fill="#f1bf00"/>
+    <!-- Escudo -->
+    <path d="M 40,75 L 100,75 L 100,130 A 30,30 0 0,1 40,130 Z" fill="#aa151b" stroke="#f1bf00" stroke-width="4"/>
+    <rect x="52" y="85" width="36" height="36" fill="#f1bf00" rx="4"/>
+    <circle cx="70" cy="103" r="10" fill="#002776"/>
+    <!-- Colunas de Hércules -->
+    <rect x="18" y="70" width="8" height="80" fill="#ffffff" rx="3"/>
+    <rect x="114" y="70" width="8" height="80" fill="#ffffff" rx="3"/>
+    <rect x="14" y="65" width="16" height="6" fill="#f1bf00"/>
+    <rect x="110" y="65" width="16" height="6" fill="#f1bf00"/>
+    <rect x="14" y="148" width="16" height="6" fill="#f1bf00"/>
+    <rect x="110" y="148" width="16" height="6" fill="#f1bf00"/>
+  </g>
+</svg>
